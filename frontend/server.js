@@ -105,204 +105,367 @@ const HTML_UI = `<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TM79.WIN - Cổng Game Giải Trí Xu Ảo Tết</title>
-  <script src="https://tailwindcss.com"></script>
   <script src="/socket.io/socket.io.js"></script>
   <style>
     @import url('https://googleapis.com');
-    body { font-family: 'Montserrat', sans-serif; background: #1a0202; color: #fff; overflow-x: hidden; user-select: none; }
-    .tet-bg { background: radial-gradient(circle at top, #850a0a 0%, #3d0404 55%, #140101 100%); }
-    .gold-border { border: 2px solid #facc15; box-shadow: 0 0 18px rgba(250, 204, 21, 0.35); }
-    .gold-text { background: linear-gradient(to bottom, #fef08a, #eab308, #ca8a04); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    @keyframes fall { 0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; } 100% { transform: translateY(110vh) rotate(360deg); opacity: 0.3; } }
-    .petal { position: fixed; top: -10%; pointer-events: none; z-index: 1; animation: fall linear infinite; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: radial-gradient(circle at top, #8f0b0b 0%, #420404 55%, #160101 100%);
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+    .hidden { display: none !important; }
+    .gold-border { border: 2px solid #facc15; box-shadow: 0 0 20px rgba(250, 204, 21, 0.35); }
+    .gold-text {
+      background: linear-gradient(to bottom, #fef08a, #eab308, #ca8a04);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 900;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0.2; }
+    }
+    .petal { position: fixed; top: -10%; pointer-events: none; z-index: 1; animation: fall linear infinite; font-size: 20px; }
+
+    /* Overlay & Modals */
+    .overlay {
+      position: fixed; inset: 0; z-index: 50;
+      background: radial-gradient(circle at top, #8f0b0b 0%, #3a0303 60%, #140101 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 20px; text-align: center;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 40;
+      background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 15px;
+    }
+
+    /* Loading */
+    .logo-circle {
+      width: 160px; height: 160px; border-radius: 50%;
+      background: linear-gradient(to bottom, #991b1b, #450a0a);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      margin: 20px auto;
+    }
+    .domain-pill {
+      background: #dc2626; color: #fef08a; font-size: 12px; font-weight: 800;
+      padding: 4px 14px; border-radius: 999px; border: 1.5px solid #facc15; margin-top: 6px;
+    }
+    .progress-wrap {
+      width: 100%; max-width: 400px; height: 16px; background: rgba(0,0,0,0.6);
+      border-radius: 999px; padding: 2px; margin-top: 15px; overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%; background: linear-gradient(to right, #eab308, #fef08a, #eab308);
+      border-radius: 999px; transition: width 0.2s;
+    }
+
+    /* Auth Box */
+    .card-box {
+      width: 100%; max-width: 420px;
+      background: linear-gradient(to bottom, #7f1d1d, #3b0707);
+      border-radius: 24px; padding: 28px; text-align: center; position: relative;
+    }
+    .input-field {
+      width: 100%; padding: 14px; border-radius: 12px;
+      background: rgba(0,0,0,0.5); border: 1.5px solid #eab308;
+      color: #fff; font-size: 15px; font-weight: 700; text-align: center;
+      margin: 18px 0; outline: none;
+    }
+    .btn-gold {
+      width: 100%; padding: 14px; border-radius: 12px; border: none; cursor: pointer;
+      background: linear-gradient(to right, #facc15, #d97706);
+      color: #450a0a; font-weight: 900; font-size: 15px; letter-spacing: 0.5px;
+      box-shadow: 0 4px 15px rgba(234, 179, 8, 0.4);
+    }
+    .btn-gold:active { transform: scale(0.97); }
+
+    /* Lobby Layout */
+    .container {
+      max-width: 1100px; margin: 0 auto; padding: 16px;
+      min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; z-index: 10;
+    }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: rgba(0, 0, 0, 0.55); padding: 12px 18px; border-radius: 20px;
+    }
+    .user-info { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 48px; height: 48px; border-radius: 50%;
+      background: linear-gradient(45deg, #facc15, #dc2626);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; color: #fef08a; border: 2px solid #facc15;
+    }
+    .badge-warn { font-size: 10px; background: #dc2626; padding: 2px 8px; border-radius: 6px; margin-left: 6px; }
+    .badge-ok { font-size: 10px; background: #16a34a; padding: 2px 8px; border-radius: 6px; margin-left: 6px; }
+    .btn-free {
+      background: #16a34a; color: #fff; border: none; padding: 4px 10px;
+      border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; margin-left: 8px;
+    }
+    .btn-phone {
+      background: linear-gradient(to bottom, #facc15, #d97706); color: #450a0a;
+      border: none; padding: 10px 16px; border-radius: 12px; font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid; grid-template-columns: 260px 1fr; gap: 18px; margin: 24px 0;
+    }
+    @media (max-width: 768px) { .main-grid { grid-template-columns: 1fr; } }
+
+    .banner-left {
+      background: linear-gradient(to bottom, #991b1b, #450a0a, #090101);
+      border-radius: 22px; padding: 24px 16px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center;
+    }
+    .num-79 {
+      background: rgba(0,0,0,0.7); border: 1.5px solid #facc15; padding: 6px 18px;
+      border-radius: 10px; color: #facc15; font-size: 24px; font-weight: 900; letter-spacing: 4px; margin: 12px 0;
+    }
+    .games-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 600px) { .games-grid { grid-template-columns: 1fr; } }
+
+    .game-card {
+      background: linear-gradient(135deg, #7f1d1d 0%, #1c0303 100%);
+      border-radius: 22px; padding: 22px; cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between; text-align: center;
+      transition: transform 0.2s;
+    }
+    .game-card:hover { transform: translateY(-4px); }
+    .card-top { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; color: #fde047; }
+    .tag-live { background: #facc15; color: #450a0a; padding: 3px 10px; border-radius: 999px; }
+    .game-icon { font-size: 52px; margin: 18px 0 10px; }
+    .play-bar {
+      background: rgba(0,0,0,0.65); border: 1px solid rgba(250, 204, 21, 0.5);
+      padding: 10px; border-radius: 12px; font-size: 12px; font-weight: 800; color: #facc15; margin-top: 16px;
+    }
+
+    /* Tai Xiu Table */
+    .tx-modal { width: 100%; max-width: 680px; background: linear-gradient(to bottom, #7f1d1d, #2b0404); border-radius: 26px; padding: 24px; position: relative; }
+    .close-btn {
+      position: absolute; top: 14px; right: 14px; width: 32px; height: 32px;
+      border-radius: 50%; background: rgba(0,0,0,0.6); color: #facc15; border: 1px solid #facc15;
+      font-weight: 900; cursor: pointer;
+    }
+    .tx-board { display: grid; grid-template-columns: 1fr 140px 1fr; gap: 12px; align-items: center; margin: 20px 0; }
+    @media (max-width: 600px) { .tx-board { grid-template-columns: 1fr; } }
+    .bet-box { background: rgba(0,0,0,0.5); border-radius: 18px; padding: 16px; text-align: center; border: 2px solid #facc15; }
+    .bet-box.xiu { border-color: #f87171; }
+    .bowl-circle {
+      width: 120px; height: 120px; border-radius: 50%; margin: 0 auto;
+      background: linear-gradient(to bottom, #facc15, #a16207); padding: 4px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .bowl-inner {
+      width: 100%; height: 100%; border-radius: 50%; background: #2b0404;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .chips-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .chip-btn {
+      padding: 8px 14px; border-radius: 10px; background: rgba(0,0,0,0.65);
+      border: 1.5px solid #facc15; color: #fde047; font-weight: 800; font-size: 12px; cursor: pointer;
+    }
+    .chip-btn.active { background: #facc15; color: #450a0a; }
+
+    /* Slots */
+    .slots-reels {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+      background: rgba(0,0,0,0.65); padding: 16px; border-radius: 18px; margin: 18px 0; font-size: 46px;
+    }
+    .reel-item { background: #3b0707; padding: 16px 0; border-radius: 12px; border: 1px solid rgba(250, 204, 21, 0.4); }
+    .footer-note {
+      text-align: center; font-size: 11px; color: #fde047; opacity: 0.85;
+      background: rgba(0,0,0,0.45); padding: 10px; border-radius: 12px;
+    }
   </style>
 </head>
-<body class="tet-bg min-h-screen relative">
+<body>
   <div id="petals-container"></div>
 
-  <!-- MÀN HÌNH LOADING TẾT -->
-  <div id="screen-loading" class="fixed inset-0 z-50 tet-bg flex flex-col items-center justify-center p-6 text-center">
-    <div class="mb-2 text-yellow-300 text-xs tracking-widest uppercase font-bold">Chào Xuân Mới • Giải Trí 18+</div>
-    <div class="w-40 h-40 rounded-full gold-border bg-gradient-to-b from-red-800 to-red-950 flex flex-col items-center justify-center shadow-2xl mb-6">
-      <span class="text-4xl">👑</span>
-      <h1 class="text-4xl font-black gold-text tracking-wider">TM79</h1>
-      <span class="bg-red-600 text-yellow-300 text-xs font-extrabold px-3 py-0.5 rounded-full mt-1 border border-yellow-400">TM79.WIN</span>
+  <!-- 1. LOADING -->
+  <div id="screen-loading" class="overlay">
+    <div style="font-size:12px; color:#fde047; letter-spacing:2px; font-weight:700;">CHÀO XUÂN MỚI • GIẢI TRÍ 18+</div>
+    <div class="logo-circle gold-border">
+      <div style="font-size:36px;">👑</div>
+      <div class="gold-text" style="font-size:38px;">TM79</div>
+      <div class="domain-pill">TM79.WIN</div>
     </div>
-    <p class="text-yellow-200 text-sm mb-4 max-w-md">TM79 là game xu giải trí không thể rút tiền hay đổi thưởng.</p>
-    <div class="w-full max-w-md bg-black/60 h-4 rounded-full p-0.5 gold-border overflow-hidden">
-      <div id="load-bar" class="h-full bg-gradient-to-r from-yellow-500 via-amber-300 to-yellow-500 rounded-full transition-all duration-200" style="width: 10%"></div>
+    <p style="font-size:13px; color:#fef08a;">TM79 là game xu giải trí không thể rút tiền hay đổi thưởng.</p>
+    <div class="progress-wrap gold-border">
+      <div id="load-bar" class="progress-bar" style="width:15%"></div>
     </div>
-    <p id="load-text" class="text-xs text-yellow-400 mt-2">Đang kết nối đến máy chủ ... 10%</p>
+    <p id="load-text" style="font-size:12px; color:#facc15; margin-top:8px;">Đang kết nối đến máy chủ ... 15%</p>
   </div>
 
-  <!-- MÀN HÌNH ĐĂNG NHẬP -->
-  <div id="screen-auth" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-gradient-to-b from-red-900 to-red-950 rounded-2xl p-6 gold-border text-center">
-      <h2 class="text-2xl font-black gold-text mb-1">CHÀO MỪNG ĐẾN TM79.WIN</h2>
-      <p class="text-xs text-yellow-200 mb-5">Tặng ngay <span class="text-yellow-400 font-bold">10.000.000 Xu Ảo</span> cho tân thủ trải nghiệm</p>
-      <input id="input-username" type="text" placeholder="Nhập tên nhân vật của bạn..." class="w-full px-4 py-3 rounded-xl bg-black/50 border border-yellow-500/60 text-white text-center font-bold mb-4 focus:outline-none focus:border-yellow-300" />
-      <button onclick="registerUser()" class="w-full py-3 rounded-xl bg-gradient-to-r from-yellow-500 to-amber-600 text-red-950 font-black text-lg shadow-lg hover:brightness-110 active:scale-95 transition">VÀO SẢNH NHẬN 10 TRIỆU XU</button>
+  <!-- 2. AUTH -->
+  <div id="screen-auth" class="modal-bg hidden">
+    <div class="card-box gold-border">
+      <h2 class="gold-text" style="font-size:24px; margin-bottom:6px;">CHÀO MỪNG ĐẾN TM79.WIN</h2>
+      <p style="font-size:12px; color:#fef08a;">Tặng ngay <b style="color:#facc15;">10.000.000 Xu Ảo</b> cho tân thủ trải nghiệm</p>
+      <input id="input-username" class="input-field" type="text" placeholder="Nhập tên nhân vật của bạn..." />
+      <button onclick="registerUser()" class="btn-gold">VÀO SẢNH NHẬN 10 TRIỆU XU</button>
     </div>
   </div>
 
-  <!-- SẢNH CHÍNH TẾT TM79.WIN -->
-  <div id="screen-lobby" class="hidden relative z-10 max-w-6xl mx-auto p-3 md:p-6 flex flex-col min-h-screen justify-between">
-    <header class="flex flex-wrap items-center justify-between gap-3 bg-black/50 p-3 rounded-2xl gold-border">
-      <div class="flex items-center gap-3">
-        <div class="w-12 h-12 rounded-full bg-gradient-to-tr from-yellow-500 to-red-600 p-0.5">
-          <div class="w-full h-full rounded-full bg-red-950 flex items-center justify-center font-black text-yellow-400">VIP</div>
-        </div>
+  <!-- 3. LOBBY -->
+  <div id="screen-lobby" class="container hidden">
+    <header class="topbar gold-border">
+      <div class="user-info">
+        <div class="avatar">VIP</div>
         <div>
-          <div class="flex items-center gap-2">
-            <span id="ui-username" class="font-extrabold text-yellow-300 text-sm md:text-base">Player</span>
-            <span id="ui-phone-badge" class="text-[10px] px-2 py-0.5 rounded bg-red-600/80 text-white border border-red-400">Chưa liên kết SĐT (Khóa sau 24h)</span>
+          <div>
+            <b id="ui-username" style="color:#fde047;">Player</b>
+            <span id="ui-phone-badge" class="badge-warn">Chưa liên kết SĐT (Khóa sau 24h)</span>
           </div>
-          <div class="flex items-center gap-2 mt-0.5">
-            <span class="text-yellow-400 font-black text-base md:text-xl">🪙 <span id="ui-coins">10,000,000</span></span>
-            <button onclick="claimFreeCoins()" class="text-[11px] bg-green-600 hover:bg-green-500 px-2 py-0.5 rounded font-bold text-white">+ Nhận Xu Free</button>
+          <div style="margin-top:4px;">
+            <span style="color:#facc15; font-weight:900; font-size:18px;">🪙 <span id="ui-coins">10,000,000</span></span>
+            <button onclick="claimFreeCoins()" class="btn-free">+ Nhận Xu Free</button>
           </div>
         </div>
       </div>
 
-      <div class="text-center hidden md:block">
-        <h1 class="text-3xl font-black gold-text tracking-widest">👑 TM79</h1>
-        <span class="text-[11px] text-yellow-200">Cổng Game Giải Trí Xu Ảo • Không Đổi Thưởng</span>
+      <div style="text-align:center;">
+        <div class="gold-text" style="font-size:28px; letter-spacing:3px;">👑 TM79</div>
+        <div style="font-size:11px; color:#fef08a;">Cổng Game Giải Trí Xu Ảo • Không Đổi Thưởng</div>
       </div>
 
-      <button onclick="openPhoneModal()" class="px-3 py-2 rounded-xl bg-gradient-to-b from-yellow-400 to-amber-600 text-red-950 font-extrabold text-xs shadow hover:brightness-110">📱 Liên Kết SĐT</button>
+      <button onclick="openPhoneModal()" class="btn-phone">📱 Liên Kết SĐT</button>
     </header>
 
-    <main class="grid grid-cols-1 md:grid-cols-12 gap-4 my-6 items-stretch">
-      <div class="md:col-span-3 bg-gradient-to-b from-red-800 via-red-950 to-black rounded-2xl p-4 gold-border flex flex-col items-center justify-between text-center">
-        <div class="mt-2">
-          <div class="text-3xl">👑</div>
-          <div class="text-3xl font-black gold-text">TM79</div>
-          <div class="inline-block bg-black/70 border border-yellow-400 px-3 py-1 rounded-lg text-yellow-400 font-black text-xl tracking-widest my-2">7 • 9</div>
+    <main class="main-grid">
+      <div class="banner-left gold-border">
+        <div>
+          <div style="font-size:32px;">👑</div>
+          <div class="gold-text" style="font-size:32px;">TM79</div>
+          <div class="num-79">7 • 9</div>
         </div>
         <div>
-          <p class="text-xs text-yellow-200 uppercase tracking-wider">Website Chính Chủ</p>
-          <div class="mt-1 px-4 py-1.5 rounded-full bg-red-600 border-2 border-yellow-300 font-black text-white text-sm shadow-lg">TM79.WIN</div>
+          <div style="font-size:11px; color:#fef08a;">WEBSITE CHÍNH CHỦ</div>
+          <div class="domain-pill" style="font-size:14px; padding:6px 18px; margin-top:6px;">TM79.WIN</div>
         </div>
-        <p class="text-[10px] text-yellow-300/80 mt-3">Xu ảo giải trí miễn phí 100%</p>
+        <div style="font-size:10px; color:#fde047;">Xu ảo giải trí miễn phí 100%</div>
       </div>
 
-      <div class="md:col-span-9 grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div onclick="openGame('taixiu')" class="cursor-pointer group relative rounded-2xl overflow-hidden gold-border bg-gradient-to-br from-red-900 to-black p-5 flex flex-col justify-between hover:scale-[1.02] transition">
-          <div class="flex justify-between items-start">
-            <span class="bg-yellow-500 text-red-950 text-[10px] font-black px-2.5 py-0.5 rounded-full">LIVE 24/24</span>
-            <span class="text-xs text-yellow-300 font-bold">Phiên #<span id="lobby-session">1001</span></span>
+      <div class="games-grid">
+        <div onclick="openGame('taixiu')" class="game-card gold-border">
+          <div class="card-top">
+            <span class="tag-live">LIVE 24/24</span>
+            <span>Phiên #<span id="lobby-session">1001</span></span>
           </div>
-          <div class="my-4 text-center">
-            <div class="text-5xl mb-2 group-hover:scale-110 transition">🎲🎲🎲</div>
-            <h3 class="text-2xl font-black gold-text">TÀI XỈU TẾT</h3>
-            <p class="text-xs text-yellow-200 mt-1">Đồng bộ thời gian thực toàn cầu</p>
+          <div>
+            <div class="game-icon">🎲🎲🎲</div>
+            <h3 class="gold-text" style="font-size:24px;">TÀI XỈU TẾT</h3>
+            <p style="font-size:12px; color:#fef08a; margin-top:4px;">Đồng bộ thời gian thực toàn cầu</p>
           </div>
-          <div class="bg-black/60 rounded-xl p-2 text-center border border-yellow-500/40">
-            <span class="text-xs text-yellow-400 font-bold">BẤM ĐỂ VÀO BÀN CHƠI NGAY</span>
-          </div>
+          <div class="play-bar">BẤM ĐỂ VÀO BÀN CHƠI NGAY</div>
         </div>
 
-        <div onclick="openGame('slots')" class="cursor-pointer group relative rounded-2xl overflow-hidden gold-border bg-gradient-to-br from-amber-900 via-red-950 to-black p-5 flex flex-col justify-between hover:scale-[1.02] transition">
-          <div class="flex justify-between items-start">
-            <span class="bg-red-600 text-yellow-300 text-[10px] font-black px-2.5 py-0.5 rounded-full border border-yellow-400">NỔ HŨ TẾT</span>
-            <span class="text-xs text-yellow-300 font-bold">Hũ: 88,888,888</span>
+        <div onclick="openGame('slots')" class="game-card gold-border">
+          <div class="card-top">
+            <span class="tag-live" style="background:#dc2626; color:#fef08a;">NỔ HŨ TẾT</span>
+            <span>Hũ: 88,888,888</span>
           </div>
-          <div class="my-4 text-center">
-            <div class="text-5xl mb-2 group-hover:scale-110 transition">🧧🏮💰</div>
-            <h3 class="text-2xl font-black gold-text">QUAY HŨ THẦN TÀI</h3>
-            <p class="text-xs text-yellow-200 mt-1">Quay nhận lộc đầu xuân bằng xu ảo</p>
+          <div>
+            <div class="game-icon">🧧🏮💰</div>
+            <h3 class="gold-text" style="font-size:24px;">QUAY HŨ THẦN TÀI</h3>
+            <p style="font-size:12px; color:#fef08a; margin-top:4px;">Quay nhận lộc đầu xuân bằng xu ảo</p>
           </div>
-          <div class="bg-black/60 rounded-xl p-2 text-center border border-yellow-500/40">
-            <span class="text-xs text-yellow-400 font-bold">BẤM ĐỂ QUAY HŨ NGAY</span>
-          </div>
+          <div class="play-bar">BẤM ĐỂ QUAY HŨ NGAY</div>
         </div>
       </div>
     </main>
 
-    <footer class="text-center text-[11px] text-yellow-300/80 bg-black/40 py-2 px-4 rounded-xl border border-yellow-500/20">
+    <footer class="footer-note">
       TM79.WIN là cổng game mô phỏng giải trí bằng xu ảo miễn phí. Tuyệt đối không quy đổi tiền mặt, thẻ cào hay hiện vật.
     </footer>
   </div>
 
   <!-- MODAL TÀI XỈU -->
-  <div id="modal-taixiu" class="hidden fixed inset-0 z-40 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="w-full max-w-2xl bg-gradient-to-b from-red-900 to-red-950 rounded-3xl p-5 gold-border relative">
-      <button onclick="closeGames()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 text-yellow-400 font-black">✕</button>
-      <div class="text-center mb-4">
-        <h3 class="text-2xl font-black gold-text">TÀI XỈU TẾT • PHIÊN #<span id="tx-session">1001</span></h3>
-        <p id="tx-status" class="text-xs text-yellow-300 font-bold mt-1">Đang nhận cược xu ảo...</p>
+  <div id="modal-taixiu" class="modal-bg hidden">
+    <div class="tx-modal gold-border">
+      <button onclick="closeGames()" class="close-btn">✕</button>
+      <div style="text-align:center;">
+        <h3 class="gold-text" style="font-size:24px;">TÀI XỈU TẾT • PHIÊN #<span id="tx-session">1001</span></h3>
+        <p id="tx-status" style="font-size:12px; color:#fde047; margin-top:4px;">Đang nhận cược xu ảo...</p>
       </div>
 
-      <div class="grid grid-cols-3 gap-3 items-center my-4">
-        <div class="bg-black/50 p-4 rounded-2xl border-2 border-yellow-500 text-center">
-          <div class="text-3xl font-black text-yellow-400">TÀI</div>
-          <div class="text-[11px] text-gray-300 mb-2">(11 - 17 điểm)</div>
-          <div class="text-xs text-yellow-200 mb-2">Tổng: <span id="tx-total-tai" class="font-bold">0</span></div>
-          <div class="text-xs text-green-400 font-bold mb-3">Bạn đặt: <span id="tx-my-tai">0</span></div>
-          <button onclick="placeBet('TAI')" class="w-full py-2 rounded-xl bg-yellow-500 text-red-950 font-black text-sm hover:brightness-110">ĐẶT TÀI</button>
+      <div class="tx-board">
+        <div class="bet-box">
+          <div style="font-size:28px; font-weight:900; color:#facc15;">TÀI</div>
+          <div style="font-size:11px; color:#d1d5db; margin-bottom:8px;">(11 - 17 điểm)</div>
+          <div style="font-size:12px; color:#fef08a; margin-bottom:4px;">Tổng: <b id="tx-total-tai">0</b></div>
+          <div style="font-size:12px; color:#4ade80; margin-bottom:10px;">Bạn đặt: <b id="tx-my-tai">0</b></div>
+          <button onclick="placeBet('TAI')" class="btn-gold" style="padding:10px;">ĐẶT TÀI</button>
         </div>
 
-        <div class="flex flex-col items-center justify-center">
-          <div class="w-28 h-28 rounded-full bg-gradient-to-b from-amber-400 to-yellow-700 p-1 shadow-2xl flex items-center justify-center">
-            <div class="w-full h-full rounded-full bg-red-950 flex flex-col items-center justify-center">
-              <span id="tx-timer" class="text-4xl font-black text-white">35</span>
-              <div id="tx-dice-box" class="hidden text-lg font-black text-yellow-300 mt-1">6 • 6 • 6</div>
+        <div style="text-align:center;">
+          <div class="bowl-circle">
+            <div class="bowl-inner">
+              <span id="tx-timer" style="font-size:36px; font-weight:900;">35</span>
+              <div id="tx-dice-box" class="hidden" style="font-size:16px; font-weight:900; color:#facc15; margin-top:4px;">6 • 6 • 6</div>
             </div>
           </div>
-          <div id="tx-result-text" class="mt-2 font-black text-yellow-300 text-sm h-5"></div>
+          <div id="tx-result-text" style="margin-top:8px; font-weight:900; color:#fde047; font-size:13px; height:18px;"></div>
         </div>
 
-        <div class="bg-black/50 p-4 rounded-2xl border-2 border-red-400 text-center">
-          <div class="text-3xl font-black text-red-400">XỈU</div>
-          <div class="text-[11px] text-gray-300 mb-2">(4 - 10 điểm)</div>
-          <div class="text-xs text-yellow-200 mb-2">Tổng: <span id="tx-total-xiu" class="font-bold">0</span></div>
-          <div class="text-xs text-green-400 font-bold mb-3">Bạn đặt: <span id="tx-my-xiu">0</span></div>
-          <button onclick="placeBet('XIU')" class="w-full py-2 rounded-xl bg-red-500 text-white font-black text-sm hover:brightness-110">ĐẶT XỈU</button>
+        <div class="bet-box xiu">
+          <div style="font-size:28px; font-weight:900; color:#f87171;">XỈU</div>
+          <div style="font-size:11px; color:#d1d5db; margin-bottom:8px;">(4 - 10 điểm)</div>
+          <div style="font-size:12px; color:#fef08a; margin-bottom:4px;">Tổng: <b id="tx-total-xiu">0</b></div>
+          <div style="font-size:12px; color:#4ade80; margin-bottom:10px;">Bạn đặt: <b id="tx-my-xiu">0</b></div>
+          <button onclick="placeBet('XIU')" class="btn-gold" style="padding:10px; background:#ef4444; color:#fff;">ĐẶT XỈU</button>
         </div>
       </div>
 
-      <div class="flex flex-wrap justify-center gap-2 mt-4">
-        <button onclick="selectedChip=100000" class="px-3 py-1.5 rounded-lg bg-black/60 border border-yellow-400 text-xs font-bold text-yellow-300">100K</button>
-        <button onclick="selectedChip=500000" class="px-3 py-1.5 rounded-lg bg-black/60 border border-yellow-400 text-xs font-bold text-yellow-300">500K</button>
-        <button onclick="selectedChip=1000000" class="px-3 py-1.5 rounded-lg bg-yellow-500 text-red-950 text-xs font-black">1M</button>
-        <button onclick="selectedChip=5000000" class="px-3 py-1.5 rounded-lg bg-black/60 border border-yellow-400 text-xs font-bold text-yellow-300">5M</button>
+      <div class="chips-row">
+        <button onclick="setChip(100000, this)" class="chip-btn">100K</button>
+        <button onclick="setChip(500000, this)" class="chip-btn">500K</button>
+        <button onclick="setChip(1000000, this)" class="chip-btn active">1M</button>
+        <button onclick="setChip(5000000, this)" class="chip-btn">5M</button>
       </div>
-      <div class="mt-3 text-center text-xs text-yellow-200">Lịch sử phiên gần nhất: <span id="tx-history" class="font-bold tracking-widest">🔴🔵🔴🔴🔵</span></div>
+      <div style="text-align:center; font-size:12px; color:#fef08a; margin-top:12px;">
+        Lịch sử phiên gần nhất: <span id="tx-history" style="letter-spacing:3px;">🔴🔵🔴🔴🔵</span>
+      </div>
     </div>
   </div>
 
   <!-- MODAL QUAY HŨ -->
-  <div id="modal-slots" class="hidden fixed inset-0 z-40 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="w-full max-w-md bg-gradient-to-b from-red-900 to-red-950 rounded-3xl p-6 gold-border relative text-center">
-      <button onclick="closeGames()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 text-yellow-400 font-black">✕</button>
-      <h3 class="text-2xl font-black gold-text mb-1">QUAY HŨ THẦN TÀI</h3>
-      <p class="text-xs text-yellow-200 mb-4">Mức quay: 500.000 xu ảo / lượt</p>
-      <div class="grid grid-cols-3 gap-3 bg-black/60 p-4 rounded-2xl gold-border mb-4 text-5xl">
-        <div id="slot-1" class="bg-red-950 py-4 rounded-xl border border-yellow-500/40">🧧</div>
-        <div id="slot-2" class="bg-red-950 py-4 rounded-xl border border-yellow-500/40">💰</div>
-        <div id="slot-3" class="bg-red-950 py-4 rounded-xl border border-yellow-500/40">🏮</div>
+  <div id="modal-slots" class="modal-bg hidden">
+    <div class="card-box gold-border">
+      <button onclick="closeGames()" class="close-btn">✕</button>
+      <h3 class="gold-text" style="font-size:24px;">QUAY HŨ THẦN TÀI</h3>
+      <p style="font-size:12px; color:#fef08a; margin-top:4px;">Mức quay: 500.000 xu ảo / lượt</p>
+      <div class="slots-reels gold-border">
+        <div id="slot-1" class="reel-item">🧧</div>
+        <div id="slot-2" class="reel-item">💰</div>
+        <div id="slot-3" class="reel-item">🏮</div>
       </div>
-      <p id="slot-msg" class="text-sm font-bold text-yellow-300 h-6 mb-3">Bấm QUAY để thử vận may đầu năm!</p>
-      <button onclick="spinSlots()" class="w-full py-3 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-600 text-red-950 font-black text-lg shadow-lg active:scale-95 transition">QUAY HŨ NGAY (500K)</button>
+      <p id="slot-msg" style="font-size:13px; font-weight:700; color:#fde047; height:22px; margin-bottom:14px;">Bấm QUAY để thử vận may đầu năm!</p>
+      <button onclick="spinSlots()" class="btn-gold">QUAY HŨ NGAY (500K)</button>
     </div>
   </div>
 
-  <!-- MODAL LIÊN KẾT SĐT -->
-  <div id="modal-phone" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-red-950 rounded-2xl p-5 gold-border text-center relative">
-      <button onclick="closePhoneModal()" class="absolute top-2 right-3 text-yellow-400 font-bold">✕</button>
-      <h3 class="text-xl font-black gold-text mb-2">LIÊN KẾT SỐ ĐIỆN THOẠI</h3>
-      <p class="text-xs text-yellow-200 mb-4">Bảo vệ tài khoản vĩnh viễn, không bị khóa tự động sau 24 giờ.</p>
-      <div class="flex gap-2 mb-4">
-        <select id="phone-code" class="bg-black/60 border border-yellow-500 rounded-xl px-2 py-2 text-sm font-bold text-yellow-300">
+  <!-- MODAL SĐT -->
+  <div id="modal-phone" class="modal-bg hidden">
+    <div class="card-box gold-border" style="max-width:360px;">
+      <button onclick="closePhoneModal()" class="close-btn">✕</button>
+      <h3 class="gold-text" style="font-size:20px; margin-bottom:8px;">LIÊN KẾT SỐ ĐIỆN THOẠI</h3>
+      <p style="font-size:12px; color:#fef08a; margin-bottom:14px;">Bảo vệ tài khoản vĩnh viễn, không bị khóa tự động sau 24 giờ.</p>
+      <div style="display:flex; gap:8px; margin-bottom:14px;">
+        <select id="phone-code" style="background:rgba(0,0,0,0.6); border:1.5px solid #facc15; border-radius:10px; padding:10px; color:#fde047; font-weight:700;">
           <option value="+84">+84 (VN)</option>
           <option value="+1">+1 (US)</option>
           <option value="+81">+81 (JP)</option>
           <option value="+82">+82 (KR)</option>
         </select>
-        <input id="phone-number" type="tel" placeholder="Nhập số điện thoại..." class="w-full bg-black/60 border border-yellow-500 rounded-xl px-3 py-2 text-sm text-white focus:outline-none" />
+        <input id="phone-number" type="tel" placeholder="Nhập số điện thoại..." style="width:100%; background:rgba(0,0,0,0.6); border:1.5px solid #facc15; border-radius:10px; padding:10px; color:#fff; outline:none;" />
       </div>
-      <button onclick="submitPhone()" class="w-full py-2.5 rounded-xl bg-yellow-500 text-red-950 font-black text-sm">XÁC NHẬN LIÊN KẾT</button>
+      <button onclick="submitPhone()" class="btn-gold" style="padding:12px;">XÁC NHẬN LIÊN KẾT</button>
     </div>
   </div>
 
@@ -318,7 +481,7 @@ const HTML_UI = `<!DOCTYPE html>
     const icons = ['🌸', '🌼', '✨', '🧧'];
     for (let i = 0; i < 18; i++) {
       const el = document.createElement('div');
-      el.className = 'petal text-lg';
+      el.className = 'petal';
       el.innerText = icons[i % icons.length];
       el.style.left = Math.random() * 100 + 'vw';
       el.style.animationDuration = (6 + Math.random() * 6) + 's';
@@ -326,9 +489,9 @@ const HTML_UI = `<!DOCTYPE html>
       petalsBox.appendChild(el);
     }
 
-    let progress = 10;
+    let progress = 15;
     const loadInterval = setInterval(() => {
-      progress += 18;
+      progress += 20;
       if (progress >= 100) {
         progress = 100;
         clearInterval(loadInterval);
@@ -339,7 +502,7 @@ const HTML_UI = `<!DOCTYPE html>
       }
       document.getElementById('load-bar').style.width = progress + '%';
       document.getElementById('load-text').innerText = 'Đang kết nối đến máy chủ ... ' + progress + '%';
-    }, 220);
+    }, 200);
 
     function updateUI() {
       document.getElementById('ui-username').innerText = currentUser.username;
@@ -347,7 +510,7 @@ const HTML_UI = `<!DOCTYPE html>
       if (currentUser.phoneLinked) {
         const badge = document.getElementById('ui-phone-badge');
         badge.innerText = 'Đã bảo vệ SĐT ✓';
-        badge.className = 'text-[10px] px-2 py-0.5 rounded bg-green-600 text-white font-bold';
+        badge.className = 'badge-ok';
       }
     }
 
@@ -396,6 +559,12 @@ const HTML_UI = `<!DOCTYPE html>
     function closeGames() {
       document.getElementById('modal-taixiu').classList.add('hidden');
       document.getElementById('modal-slots').classList.add('hidden');
+    }
+
+    function setChip(val, btn) {
+      selectedChip = val;
+      document.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
     }
 
     function placeBet(side) {
