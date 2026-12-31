@@ -62,19 +62,19 @@ let gameState = {
   sessionId: 1001,
   phase: 'BETTING',
   timeLeft: 35,
-  totalTai: 125000000,
-  totalXiu: 118000000,
+  totalTai: 1451615714,
+  totalXiu: 1905443367,
   dice: [6, 6, 6],
   result: 'TÀI',
-  history: ['🔴', '🔵', '🔴', '🔴', '🔵']
+  history: ['⚪', '⚫', '⚪', '⚪', '⚫', '⚪', '⚫', '⚪', '⚪']
 };
 
 setInterval(() => {
   gameState.timeLeft -= 1;
 
   if (gameState.phase === 'BETTING' && gameState.timeLeft > 2) {
-    gameState.totalTai += Math.floor(Math.random() * 45) * 100000;
-    gameState.totalXiu += Math.floor(Math.random() * 45) * 100000;
+    gameState.totalTai += Math.floor(Math.random() * 1500000);
+    gameState.totalXiu += Math.floor(Math.random() * 1500000);
   }
 
   if (gameState.timeLeft <= 0 && gameState.phase === 'BETTING') {
@@ -86,14 +86,14 @@ setInterval(() => {
     const sum = d1 + d2 + d3;
     gameState.dice = [d1, d2, d3];
     gameState.result = sum >= 11 ? 'TÀI' : 'XỈU';
-    gameState.history.push(sum >= 11 ? '🔴' : '🔵');
-    if (gameState.history.length > 16) gameState.history.shift();
+    gameState.history.push(sum >= 11 ? '⚫' : '⚪');
+    if (gameState.history.length > 9) gameState.history.shift();
   } else if (gameState.timeLeft <= 0 && gameState.phase === 'RESULT') {
     gameState.sessionId += 1;
     gameState.phase = 'BETTING';
     gameState.timeLeft = 35;
-    gameState.totalTai = Math.floor(Math.random() * 20) * 1000000;
-    gameState.totalXiu = Math.floor(Math.random() * 20) * 1000000;
+    gameState.totalTai = 850000000 + Math.floor(Math.random() * 500000000);
+    gameState.totalXiu = 850000000 + Math.floor(Math.random() * 500000000);
   }
 
   io.emit('game_tick', gameState);
@@ -103,558 +103,525 @@ const HTML_UI = `<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TM79.WIN - Cổng Game Giải Trí Xu Ảo Tết</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TM79.WIN - Cổng Game Giải Trí Xu Ảo</title>
   <script src="/socket.io/socket.io.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      background: #220202;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      background: #1a0303;
       color: #fff;
-      min-height: 100vh;
-      overflow-x: hidden;
+      height: 100vh;
+      overflow: hidden;
       user-select: none;
     }
     .hidden { display: none !important; }
 
-    /* Nền Cung Đình Tết Đa Lớp */
-    .imperial-bg {
+    /* Nền Đỏ Hoàng Gia & Hoa Văn Tết */
+    .bg-stage {
       position: fixed; inset: 0; z-index: 0;
       background:
-        radial-gradient(circle at 50% 15%, rgba(255, 196, 0, 0.25) 0%, transparent 45%),
-        radial-gradient(circle at 50% 50%, #990f0f 0%, #520404 55%, #1d0101 100%);
-      overflow: hidden;
+        radial-gradient(circle at 50% 0%, rgba(255, 200, 0, 0.28) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, #7a0909 0%, #360303 65%, #120101 100%);
     }
-    /* Họa tiết hoa văn cung đình chìm */
-    .imperial-pattern {
-      position: absolute; inset: 0; opacity: 0.08;
-      background-image: radial-gradient(#facc15 1.5px, transparent 1.5px), radial-gradient(#facc15 1.5px, #220202 1.5px);
-      background-size: 40px 40px;
-      background-position: 0 0, 20px 20px;
-    }
-    /* Mái đình & cột vàng trang trí */
-    .palace-arch {
-      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
-      width: 120%; max-width: 1400px; height: 260px;
-      border-bottom: 3px solid rgba(250, 204, 21, 0.3);
-      border-radius: 0 0 50% 50%;
-      background: radial-gradient(ellipse at top, rgba(250, 204, 21, 0.15), transparent 70%);
-      pointer-events: none;
-    }
-    #fireworks-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+    #fx-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
 
-    /* Lồng đèn đung đưa 2 góc */
-    @keyframes swing {
-      0%, 100% { transform: rotate(-5deg); }
-      50% { transform: rotate(5deg); }
-    }
-    .lantern-wrap {
-      position: fixed; top: -5px; z-index: 5; pointer-events: none;
-      transform-origin: top center; animation: swing 3.5s ease-in-out infinite;
-    }
-    .lantern-left { left: 24px; }
-    .lantern-right { right: 24px; animation-delay: 1.5s; }
-    @media (max-width: 768px) { .lantern-wrap { transform: scale(0.65); } .lantern-left { left: 4px; } .lantern-right { right: 4px; } }
-
-    /* Cành đào & mai 2 bên */
-    .branch-left { position: fixed; top: 0; left: 0; width: 260px; z-index: 3; pointer-events: none; opacity: 0.9; }
-    .branch-right { position: fixed; top: 0; right: 0; width: 260px; z-index: 3; pointer-events: none; opacity: 0.9; transform: scaleX(-1); }
-    @media (max-width: 768px) { .branch-left, .branch-right { width: 140px; opacity: 0.65; } }
-
-    .gold-border {
-      border: 2px solid #facc15;
-      box-shadow: 0 0 22px rgba(250, 204, 21, 0.4), inset 0 0 12px rgba(250, 204, 21, 0.15);
-    }
-    .gold-text {
-      background: linear-gradient(to bottom, #fffbeb 0%, #fde047 45%, #d97706 100%);
+    /* Chữ Vàng Kim Khối 3D */
+    .gold-3d {
+      background: linear-gradient(180deg, #fffbeb 0%, #fde047 40%, #eab308 75%, #a16207 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       font-weight: 900;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.95));
     }
 
-    /* Overlay & Modals */
+    /* 1. LOADING SCREEN */
     .overlay {
       position: fixed; inset: 0; z-index: 50;
+      background: radial-gradient(circle at center, #7f0909 0%, #1a0101 100%);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       padding: 20px; text-align: center;
-      background: radial-gradient(circle at center, rgba(127, 13, 13, 0.88) 0%, rgba(24, 2, 2, 0.96) 100%);
     }
-    .modal-bg {
-      position: fixed; inset: 0; z-index: 40;
-      background: rgba(10, 0, 0, 0.82); backdrop-filter: blur(5px);
-      display: flex; align-items: center; justify-content: center; padding: 15px;
-    }
-
-    /* Loading */
-    .logo-circle {
-      width: 180px; height: 180px; border-radius: 50%;
-      background: radial-gradient(circle, #b91c1c 0%, #450a0a 100%);
+    .load-logo {
+      width: 170px; height: 170px; border-radius: 50%;
+      border: 3px solid #facc15;
+      background: radial-gradient(circle, #991b1b, #3b0505);
+      box-shadow: 0 0 30px rgba(250, 204, 21, 0.5);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      margin: 18px auto; position: relative;
+      margin-bottom: 16px;
     }
-    .domain-pill {
-      background: linear-gradient(to bottom, #ef4444, #991b1b);
-      color: #fef08a; font-size: 13px; font-weight: 900; letter-spacing: 1px;
-      padding: 5px 18px; border-radius: 999px; border: 2px solid #facc15; margin-top: 6px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+    .progress-box {
+      width: 100%; max-width: 420px; height: 16px; background: #000;
+      border: 2px solid #facc15; border-radius: 999px; padding: 2px; margin-top: 14px;
     }
-    .progress-wrap {
-      width: 100%; max-width: 440px; height: 18px; background: rgba(0,0,0,0.75);
-      border-radius: 999px; padding: 3px; margin-top: 16px; overflow: hidden;
-    }
-    .progress-bar {
-      height: 100%; background: linear-gradient(to right, #ca8a04, #fef08a, #facc15);
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, #ca8a04, #fef08a, #facc15);
       border-radius: 999px; transition: width 0.2s;
     }
 
-    /* Auth Box */
-    .card-box {
-      width: 100%; max-width: 430px;
-      background: linear-gradient(to bottom, #881313, #3b0505);
-      border-radius: 24px; padding: 30px; text-align: center; position: relative;
+    /* 2. AUTH MODAL */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 45;
+      background: rgba(0,0,0,0.85); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; padding: 15px;
     }
-    .input-field {
-      width: 100%; padding: 14px; border-radius: 14px;
-      background: rgba(0,0,0,0.6); border: 2px solid #facc15;
-      color: #fff; font-size: 15px; font-weight: 700; text-align: center;
-      margin: 18px 0; outline: none;
+    .auth-card {
+      width: 100%; max-width: 400px;
+      background: linear-gradient(180deg, #7f1d1d, #2b0404);
+      border: 2px solid #facc15; border-radius: 20px; padding: 26px; text-align: center;
+      box-shadow: 0 0 25px rgba(250, 204, 21, 0.4);
+    }
+    .auth-input {
+      width: 100%; padding: 12px; margin: 16px 0; border-radius: 10px;
+      background: rgba(0,0,0,0.65); border: 1.5px solid #facc15;
+      color: #fff; font-weight: 700; text-align: center; font-size: 15px; outline: none;
     }
     .btn-gold {
-      width: 100%; padding: 14px; border-radius: 14px; border: 1.5px solid #fef08a; cursor: pointer;
-      background: linear-gradient(to bottom, #fde047, #eab308, #b45309);
-      color: #3b0505; font-weight: 900; font-size: 15px; letter-spacing: 0.5px;
-      box-shadow: 0 5px 18px rgba(234, 179, 8, 0.5);
+      width: 100%; padding: 12px; border-radius: 10px; border: 1.5px solid #fef08a;
+      background: linear-gradient(180deg, #fde047, #d97706);
+      color: #3b0505; font-weight: 900; font-size: 14px; cursor: pointer;
     }
-    .btn-gold:active { transform: scale(0.97); }
 
-    /* Lobby Layout */
-    .container {
-      max-width: 1180px; margin: 0 auto; padding: 16px;
-      min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between;
+    /* 3. LOBBY LAYOUT CHUẨN 100% MẪU */
+    .lobby-wrap {
       position: relative; z-index: 10;
-    }
-    .topbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      background: linear-gradient(to right, rgba(69, 10, 10, 0.9), rgba(24, 2, 2, 0.9), rgba(69, 10, 10, 0.9));
-      padding: 12px 20px; border-radius: 20px;
-    }
-    .user-info { display: flex; align-items: center; gap: 12px; }
-    .avatar {
-      width: 50px; height: 50px; border-radius: 50%;
-      background: radial-gradient(circle, #fde047, #b45309);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; color: #450a0a; border: 2px solid #fffbeb; font-size: 15px;
-    }
-    .badge-warn { font-size: 10px; background: #dc2626; padding: 2px 8px; border-radius: 6px; margin-left: 6px; border: 1px solid #fca5a5; }
-    .badge-ok { font-size: 10px; background: #16a34a; padding: 2px 8px; border-radius: 6px; margin-left: 6px; }
-    .btn-free {
-      background: linear-gradient(to bottom, #22c55e, #15803d); color: #fff; border: 1px solid #86efac;
-      padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 800; cursor: pointer; margin-left: 8px;
-    }
-    .btn-phone {
-      background: linear-gradient(to bottom, #fde047, #d97706); color: #3b0505;
-      border: 1.5px solid #fffbeb; padding: 10px 18px; border-radius: 12px; font-weight: 900; font-size: 12px; cursor: pointer;
+      height: 100vh; display: flex; flex-direction: column; justify-content: space-between;
     }
 
-    /* Main Grid */
-    .main-grid {
-      display: grid; grid-template-columns: 270px 1fr; gap: 20px; margin: 22px 0;
+    /* TOP BAR */
+    .top-header {
+      height: 54px;
+      background: linear-gradient(180deg, #3b0505 0%, #1a0202 100%);
+      border-bottom: 2px solid #ca8a04;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px; position: relative;
     }
-    @media (max-width: 820px) { .main-grid { grid-template-columns: 1fr; } }
+    .ticker-box {
+      width: 34%; overflow: hidden; white-space: nowrap; font-size: 12px; color: #fde047;
+    }
+    .ticker-move { display: inline-block; animation: marquee 18s linear infinite; }
+    @keyframes marquee { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
 
-    .banner-left {
-      background: linear-gradient(180deg, #991b1b 0%, #450a0a 55%, #140202 100%);
-      border-radius: 24px; padding: 24px 16px;
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center;
-      position: relative; overflow: hidden;
+    .center-crest {
+      position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+      background: linear-gradient(180deg, #7f1d1d 0%, #2b0404 100%);
+      border: 2px solid #facc15; border-top: none;
+      border-radius: 0 0 24px 24px;
+      padding: 4px 26px 8px; text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.8);
     }
-    .num-79 {
-      background: rgba(0,0,0,0.75); border: 2px solid #facc15; padding: 8px 22px;
-      border-radius: 12px; color: #fde047; font-size: 28px; font-weight: 900; letter-spacing: 5px; margin: 14px 0;
-      box-shadow: inset 0 0 10px rgba(250, 204, 21, 0.4);
+    .right-status {
+      display: flex; align-items: center; gap: 10px; font-size: 12px;
     }
-
-    /* 4 Game Cards Grid */
-    .games-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
-    @media (max-width: 600px) { .games-grid { grid-template-columns: 1fr; } }
-
-    .game-card {
-      background: linear-gradient(145deg, #881313 0%, #3b0505 60%, #170202 100%);
-      border-radius: 22px; padding: 20px; cursor: pointer;
-      display: flex; flex-direction: column; justify-content: space-between; text-align: center;
-      transition: all 0.25s ease; position: relative; overflow: hidden;
-    }
-    .game-card:hover { transform: translateY(-5px) scale(1.01); box-shadow: 0 0 28px rgba(250, 204, 21, 0.65); }
-    .card-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 800; color: #fde047; }
-    .tag-live { background: linear-gradient(to right, #facc15, #f59e0b); color: #3b0505; padding: 3px 10px; border-radius: 999px; font-weight: 900; }
-    .game-icon { font-size: 48px; margin: 14px 0 8px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.7)); }
-    .play-bar {
-      background: linear-gradient(to right, rgba(0,0,0,0.8), rgba(127, 29, 29, 0.8), rgba(0,0,0,0.8));
-      border: 1.5px solid #facc15;
-      padding: 10px; border-radius: 12px; font-size: 12px; font-weight: 900; color: #fde047; margin-top: 14px;
+    .link-pill {
+      background: linear-gradient(180deg, #eab308, #a16207);
+      color: #2b0404; font-weight: 900; padding: 5px 12px; border-radius: 999px;
+      border: 1px solid #fef08a; cursor: pointer; font-size: 11px;
     }
 
-    /* Tai Xiu Table */
-    .tx-modal { width: 100%; max-width: 700px; background: linear-gradient(to bottom, #881313, #290303); border-radius: 26px; padding: 24px; position: relative; }
-    .close-btn {
-      position: absolute; top: 14px; right: 14px; width: 34px; height: 34px;
-      border-radius: 50%; background: rgba(0,0,0,0.7); color: #facc15; border: 1.5px solid #facc15;
+    /* CATEGORY TABS ROW */
+    .tabs-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 18px; gap: 8px;
+    }
+    .badge-18 {
+      background: #dc2626; border: 1.5px solid #fff; color: #fff;
+      font-weight: 900; font-size: 11px; padding: 3px 6px; border-radius: 6px;
+    }
+    .tabs-center {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+    }
+    .tab-btn {
+      background: linear-gradient(180deg, #450a0a, #1c0303);
+      border: 1.5px solid #ca8a04; color: #fde047;
+      padding: 6px 18px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; cursor: pointer;
+      box-shadow: inset 0 0 8px rgba(234, 179, 8, 0.3);
+    }
+    .tab-btn.active {
+      background: linear-gradient(180deg, #fde047, #b45309);
+      color: #2b0404; border-color: #fffbeb;
+    }
+    .top-icons { display: flex; align-items: center; gap: 10px; }
+    .icon-badge {
+      background: linear-gradient(180deg, #991b1b, #450a0a);
+      border: 1.5px solid #facc15; border-radius: 10px;
+      padding: 4px 10px; text-align: center; font-size: 10px; font-weight: 800; cursor: pointer;
+    }
+
+    /* 5 VERTICAL GAME CARDS ROW (CHUẨN TỶ LỆ ẢNH MẪU) */
+    .cards-stage {
+      flex: 1; display: grid; grid-template-columns: repeat(5, 1fr);
+      gap: 12px; padding: 4px 18px 10px; align-items: stretch;
+      max-height: calc(100vh - 175px);
+    }
+    @media (max-width: 900px) {
+      .cards-stage { grid-template-columns: repeat(2, 1fr); overflow-y: auto; }
+    }
+
+    .v-card {
+      border-radius: 18px;
+      border: 2.5px solid #eab308;
+      background: linear-gradient(180deg, #5c0808 0%, #240303 55%, #0f0101 100%);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.85), inset 0 0 18px rgba(250, 204, 21, 0.25);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 14px 10px; text-align: center; cursor: pointer; position: relative; overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .v-card:hover {
+      transform: translateY(-4px);
+      border-color: #fef08a;
+      box-shadow: 0 0 25px rgba(250, 204, 21, 0.7);
+    }
+
+    /* Card 1: Website Chính Chủ TM79.WIN */
+    .brand-box-79 {
+      background: rgba(0,0,0,0.75); border: 2px solid #facc15;
+      padding: 4px 16px; border-radius: 10px; font-size: 24px; font-weight: 900;
+      color: #fde047; letter-spacing: 4px; margin-top: 4px;
+    }
+    .btn-domain-red {
+      background: linear-gradient(180deg, #ef4444, #991b1b);
+      border: 2px solid #fef08a; color: #fff; font-weight: 900;
+      padding: 7px 16px; border-radius: 999px; font-size: 14px;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.8);
+    }
+
+    /* Game Visuals & Pot Counters */
+    .art-3d { font-size: 64px; filter: drop-shadow(0 8px 10px rgba(0,0,0,0.9)); margin: 6px 0; }
+    .game-title-big { font-size: 24px; line-height: 1.1; letter-spacing: 0.5px; }
+    .pot-pill {
+      width: 100%; background: rgba(0,0,0,0.75); border: 1px solid #ca8a04;
+      border-radius: 999px; padding: 4px 8px; font-size: 12px; font-weight: 800; color: #fde047;
+      margin-top: 6px;
+    }
+    .dual-pot {
+      width: 100%; font-size: 11px; font-weight: 800; color: #fef08a;
+      background: rgba(0,0,0,0.65); border-radius: 10px; padding: 5px; margin-top: 4px;
+      line-height: 1.5;
+    }
+    .dots-history {
+      width: 100%; background: rgba(0,0,0,0.8); border-radius: 999px;
+      padding: 3px 6px; font-size: 10px; letter-spacing: 2px; margin-top: 6px;
+      border: 1px solid rgba(250, 204, 21, 0.3);
+    }
+    .mini-float {
+      position: absolute; right: 8px; bottom: 52px;
+      width: 52px; height: 52px; border-radius: 50%;
+      background: radial-gradient(circle, #dc2626, #450a0a);
+      border: 2px solid #fde047; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; font-size: 9px; font-weight: 900;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.8);
+    }
+
+    /* BOTTOM DOCK BAR */
+    .bottom-dock {
+      height: 62px;
+      background: linear-gradient(180deg, #2b0404 0%, #120101 100%);
+      border-top: 2px solid #ca8a04;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 18px; position: relative;
+    }
+    .player-panel { display: flex; align-items: center; gap: 10px; }
+    .player-ava {
+      width: 46px; height: 46px; border-radius: 50%;
+      border: 2px solid #facc15; background: radial-gradient(circle, #fde047, #991b1b);
+      display: flex; align-items: center; justify-content: center; font-weight: 900; color: #2b0404;
+    }
+    .center-actions { display: flex; align-items: center; gap: 14px; }
+    .dock-big-btn {
+      background: linear-gradient(180deg, #7f1d1d 0%, #3b0505 100%);
+      border: 2px solid #facc15; border-radius: 14px;
+      padding: 8px 26px; font-size: 16px; cursor: pointer;
+      box-shadow: 0 0 15px rgba(250, 204, 21, 0.35);
+    }
+    .dock-icons { display: flex; align-items: center; gap: 14px; font-size: 20px; }
+
+    /* GAME MODALS */
+    .game-dialog {
+      width: 100%; max-width: 680px;
+      background: linear-gradient(180deg, #7f1d1d, #240303);
+      border: 2.5px solid #facc15; border-radius: 22px; padding: 22px; position: relative;
+    }
+    .btn-close {
+      position: absolute; top: 12px; right: 12px; width: 32px; height: 32px;
+      border-radius: 50%; background: #000; border: 1.5px solid #facc15; color: #facc15;
       font-weight: 900; cursor: pointer;
     }
-    .tx-board { display: grid; grid-template-columns: 1fr 145px 1fr; gap: 12px; align-items: center; margin: 20px 0; }
-    @media (max-width: 600px) { .tx-board { grid-template-columns: 1fr; } }
-    .bet-box { background: rgba(0,0,0,0.55); border-radius: 18px; padding: 16px; text-align: center; border: 2px solid #facc15; }
-    .bet-box.xiu { border-color: #f87171; }
-    .bowl-circle {
-      width: 126px; height: 126px; border-radius: 50%; margin: 0 auto;
-      background: linear-gradient(to bottom, #fde047, #a16207); padding: 5px;
+    .tx-grid { display: grid; grid-template-columns: 1fr 140px 1fr; gap: 12px; align-items: center; margin: 18px 0; }
+    .tx-side { background: rgba(0,0,0,0.6); border: 2px solid #facc15; border-radius: 16px; padding: 14px; text-align: center; }
+    .bowl {
+      width: 120px; height: 120px; border-radius: 50%; margin: 0 auto;
+      background: linear-gradient(180deg, #fde047, #a16207); padding: 4px;
       display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 0 20px rgba(250, 204, 21, 0.5);
     }
-    .bowl-inner {
-      width: 100%; height: 100%; border-radius: 50%; background: #260202;
+    .bowl-core {
+      width: 100%; height: 100%; border-radius: 50%; background: #1f0202;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
     }
-    .chips-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-    .chip-btn {
-      padding: 8px 15px; border-radius: 10px; background: rgba(0,0,0,0.7);
+    .chip-row { display: flex; justify-content: center; gap: 8px; margin-top: 12px; }
+    .chip {
+      padding: 7px 14px; border-radius: 8px; background: #000;
       border: 1.5px solid #facc15; color: #fde047; font-weight: 800; font-size: 12px; cursor: pointer;
     }
-    .chip-btn.active { background: #facc15; color: #450a0a; }
-
-    /* Slots */
-    .slots-reels {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
-      background: rgba(0,0,0,0.7); padding: 16px; border-radius: 18px; margin: 18px 0; font-size: 46px;
-    }
-    .reel-item { background: #450a0a; padding: 16px 0; border-radius: 12px; border: 1.5px solid rgba(250, 204, 21, 0.5); }
-    .footer-note {
-      text-align: center; font-size: 11px; color: #fef08a;
-      background: rgba(0,0,0,0.6); padding: 10px; border-radius: 12px; border: 1px solid rgba(250, 204, 21, 0.25);
-    }
+    .chip.active { background: #facc15; color: #2b0404; }
   </style>
 </head>
 <body>
-
-  <!-- NỀN CUNG ĐÌNH TẾT & PHÁO HOA -->
-  <div class="imperial-bg">
-    <div class="imperial-pattern"></div>
-    <div class="palace-arch"></div>
-  </div>
-  <canvas id="fireworks-canvas"></canvas>
-
-  <!-- CÀNH MAI / ĐÀO TRANG TRÍ 2 GÓC -->
-  <svg class="branch-left" viewBox="0 0 200 200" fill="none">
-    <path d="M-10,10 Q70,35 145,110 M55,32 Q95,15 135,28 M85,62 Q115,95 105,140" stroke="#451a03" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="145" cy="110" r="10" fill="#facc15"/><circle cx="145" cy="110" r="4" fill="#b45309"/>
-    <circle cx="135" cy="28" r="9" fill="#fde047"/><circle cx="135" cy="28" r="3.5" fill="#b45309"/>
-    <circle cx="105" cy="140" r="11" fill="#facc15"/><circle cx="105" cy="140" r="4" fill="#b45309"/>
-    <circle cx="95" cy="68" r="8" fill="#fef08a"/><circle cx="60" cy="34" r="9" fill="#facc15"/>
-  </svg>
-  <svg class="branch-right" viewBox="0 0 200 200" fill="none">
-    <path d="M-10,10 Q70,35 145,110 M55,32 Q95,15 135,28 M85,62 Q115,95 105,140" stroke="#451a03" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="145" cy="110" r="10" fill="#facc15"/><circle cx="145" cy="110" r="4" fill="#b45309"/>
-    <circle cx="135" cy="28" r="9" fill="#fde047"/><circle cx="135" cy="28" r="3.5" fill="#b45309"/>
-    <circle cx="105" cy="140" r="11" fill="#facc15"/><circle cx="105" cy="140" r="4" fill="#b45309"/>
-    <circle cx="95" cy="68" r="8" fill="#fef08a"/><circle cx="60" cy="34" r="9" fill="#facc15"/>
-  </svg>
-
-  <!-- LỒNG ĐÈN ĐỎ VÀNG -->
-  <div class="lantern-wrap lantern-left">
-    <svg width="64" height="110" viewBox="0 0 64 110">
-      <line x1="32" y1="0" x2="32" y2="20" stroke="#facc15" stroke-width="3"/>
-      <rect x="20" y="18" width="24" height="6" rx="2" fill="#facc15"/>
-      <ellipse cx="32" cy="52" rx="24" ry="30" fill="#dc2626" stroke="#facc15" stroke-width="2.5"/>
-      <ellipse cx="32" cy="52" rx="12" ry="30" fill="none" stroke="#facc15" stroke-width="1.2"/>
-      <text x="32" y="57" text-anchor="middle" fill="#fde047" font-size="14" font-weight="bold">TẾT</text>
-      <rect x="20" y="80" width="24" height="6" rx="2" fill="#facc15"/>
-      <line x1="26" y1="86" x2="26" y2="106" stroke="#facc15" stroke-width="2"/>
-      <line x1="32" y1="86" x2="32" y2="110" stroke="#ef4444" stroke-width="2.5"/>
-      <line x1="38" y1="86" x2="38" y2="106" stroke="#facc15" stroke-width="2"/>
-    </svg>
-  </div>
-  <div class="lantern-wrap lantern-right">
-    <svg width="64" height="110" viewBox="0 0 64 110">
-      <line x1="32" y1="0" x2="32" y2="20" stroke="#facc15" stroke-width="3"/>
-      <rect x="20" y="18" width="24" height="6" rx="2" fill="#facc15"/>
-      <ellipse cx="32" cy="52" rx="24" ry="30" fill="#dc2626" stroke="#facc15" stroke-width="2.5"/>
-      <ellipse cx="32" cy="52" rx="12" ry="30" fill="none" stroke="#facc15" stroke-width="1.2"/>
-      <text x="32" y="57" text-anchor="middle" fill="#fde047" font-size="14" font-weight="bold">LỘC</text>
-      <rect x="20" y="80" width="24" height="6" rx="2" fill="#facc15"/>
-      <line x1="26" y1="86" x2="26" y2="106" stroke="#facc15" stroke-width="2"/>
-      <line x1="32" y1="86" x2="32" y2="110" stroke="#ef4444" stroke-width="2.5"/>
-      <line x1="38" y1="86" x2="38" y2="106" stroke="#facc15" stroke-width="2"/>
-    </svg>
-  </div>
+  <div class="bg-stage"></div>
+  <canvas id="fx-canvas"></canvas>
 
   <!-- 1. LOADING -->
   <div id="screen-loading" class="overlay">
-    <div style="font-size:13px; color:#fde047; letter-spacing:3px; font-weight:800;">✨ CHÀO XUÂN MỚI • GIẢI TRÍ 18+ ✨</div>
-    <div class="logo-circle gold-border">
-      <div style="font-size:40px;">👑</div>
-      <div class="gold-text" style="font-size:42px;">TM79</div>
-      <div class="domain-pill">TM79.WIN</div>
+    <div class="load-logo">
+      <div style="font-size:38px;">👑</div>
+      <div class="gold-3d" style="font-size:38px;">TM79</div>
+      <div class="btn-domain-red" style="font-size:11px; padding:3px 12px; margin-top:4px;">TM79.WIN</div>
     </div>
-    <p style="font-size:14px; color:#fef08a; font-weight:600;">TM79 là game xu giải trí không thể rút tiền hay đổi thưởng.</p>
-    <div class="progress-wrap gold-border">
-      <div id="load-bar" class="progress-bar" style="width:15%"></div>
+    <p style="font-size:13px; color:#fef08a;">TM79 là game xu giải trí không thể rút tiền hay đổi thưởng.</p>
+    <div class="progress-box">
+      <div id="load-bar" class="progress-fill" style="width:15%"></div>
     </div>
-    <p id="load-text" style="font-size:12px; color:#facc15; margin-top:10px; font-weight:700;">Đang kết nối đến máy chủ ... 15%</p>
+    <p id="load-text" style="font-size:12px; color:#facc15; margin-top:8px;">Đang kết nối đến máy chủ ... 15%</p>
   </div>
 
   <!-- 2. AUTH -->
   <div id="screen-auth" class="modal-bg hidden">
-    <div class="card-box gold-border">
-      <div style="font-size:34px; margin-bottom:4px;">🧧👑🧧</div>
-      <h2 class="gold-text" style="font-size:24px; margin-bottom:6px;">CHÀO MỪNG ĐẾN TM79.WIN</h2>
-      <p style="font-size:12px; color:#fef08a;">Tặng ngay <b style="color:#facc15;">10.000.000 Xu Ảo</b> cho tân thủ trải nghiệm</p>
-      <input id="input-username" class="input-field" type="text" placeholder="Nhập tên nhân vật của bạn..." />
+    <div class="auth-card">
+      <div style="font-size:32px;">👑</div>
+      <h2 class="gold-3d" style="font-size:22px; margin:6px 0;">CHÀO MỪNG ĐẾN TM79.WIN</h2>
+      <p style="font-size:12px; color:#fef08a;">Tặng ngay <b style="color:#facc15;">10.000.000 Xu Ảo</b> trải nghiệm giải trí</p>
+      <input id="input-username" class="auth-input" type="text" placeholder="Nhập tên nhân vật của bạn..." />
       <button onclick="registerUser()" class="btn-gold">VÀO SẢNH NHẬN 10 TRIỆU XU</button>
     </div>
   </div>
 
-  <!-- 3. LOBBY -->
-  <div id="screen-lobby" class="container hidden">
-    <header class="topbar gold-border">
-      <div class="user-info">
-        <div class="avatar">VIP</div>
+  <!-- 3. MAIN LOBBY (CHUẨN BỐ CỤC 100%) -->
+  <div id="screen-lobby" class="lobby-wrap hidden">
+    <!-- Top Header -->
+    <div class="top-header">
+      <div class="ticker-box">
+        <div class="ticker-move">🎉 Chúc mừng người chơi <b>minhanh88</b> thắng <b>8.888.888 xu ảo</b> tại Tài Xỉu • <b>hoangnam99</b> nổ hũ <b>25.000.000 xu ảo</b>!</div>
+      </div>
+
+      <div class="center-crest">
+        <div style="font-size:14px; line-height:1;">👑</div>
+        <div class="gold-3d" style="font-size:20px; line-height:1.1;">TM79</div>
+        <div style="font-size:10px; font-weight:900; color:#fde047; letter-spacing:2px;">7 • 9</div>
+      </div>
+
+      <div class="right-status">
+        <span id="ui-phone-status" style="color:#fca5a5; font-size:11px; font-weight:700;">Chưa liên kết SĐT (Khóa 24h)</span>
+        <button onclick="openPhoneModal()" class="link-pill">📱 Liên Kết SĐT</button>
+      </div>
+    </div>
+
+    <!-- Category Tabs -->
+    <div class="tabs-bar">
+      <div class="badge-18">18+</div>
+      <div class="tabs-center">
+        <button class="tab-btn active">ALL GAMES</button>
+        <button class="tab-btn">YÊU THÍCH ★</button>
+        <button class="tab-btn" onclick="openGame('slots')">SLOTS</button>
+        <button class="tab-btn" onclick="openGame('taixiu')">LIVE 🟢</button>
+        <button class="tab-btn">KHÁC</button>
+      </div>
+      <div class="top-icons">
+        <div class="icon-badge" onclick="claimFreeCoins()">🧧<br><span style="color:#fde047;">LÌ XÌ</span></div>
+        <div class="icon-badge" onclick="alert('TM79.WIN là trò chơi mô phỏng giải trí bằng xu ảo, không quy đổi tiền thật.')">⚠️<br><span style="color:#fca5a5;">LƯU Ý</span></div>
+      </div>
+    </div>
+
+    <!-- 5 Vertical Cards -->
+    <div class="cards-stage">
+      <!-- Card 1: Banner TM79.WIN -->
+      <div class="v-card">
+        <div style="margin-top:8px;">
+          <div style="font-size:38px;">👑</div>
+          <div class="gold-3d" style="font-size:36px; line-height:1;">TM79</div>
+          <div class="brand-box-79">7 • 9</div>
+        </div>
         <div>
-          <div>
-            <b id="ui-username" style="color:#fde047; font-size:15px;">Player</b>
-            <span id="ui-phone-badge" class="badge-warn">Chưa liên kết SĐT (Khóa sau 24h)</span>
-          </div>
-          <div style="margin-top:4px;">
-            <span style="color:#facc15; font-weight:900; font-size:19px;">🪙 <span id="ui-coins">10,000,000</span></span>
-            <button onclick="claimFreeCoins()" class="btn-free">+ Nhận Xu Free</button>
-          </div>
+          <div style="font-size:12px; font-weight:800; color:#fef08a; margin-bottom:6px;">WEBSITE CHÍNH CHỦ</div>
+          <div class="btn-domain-red">TM79.WIN</div>
+        </div>
+        <div style="font-size:11px; color:#fde047;">🪙 Xu Ảo Giải Trí 100%</div>
+      </div>
+
+      <!-- Card 2: TÀI XỈU -->
+      <div class="v-card" onclick="openGame('taixiu')">
+        <div class="gold-3d game-title-big" style="align-self:flex-start; font-size:28px;">TÀI</div>
+        <div class="art-3d">🎲🎲</div>
+        <div class="gold-3d game-title-big" style="align-self:flex-end; font-size:28px;">XỈU</div>
+        <div style="width:100%;">
+          <div class="pot-pill">🪙 <span id="card-tx-pot">1,317,375,280</span></div>
+          <div class="dots-history" id="card-tx-dots">⚪⚫⚪⚪⚫⚪⚫⚪⚪</div>
         </div>
       </div>
 
-      <div style="text-align:center;">
-        <div class="gold-text" style="font-size:30px; letter-spacing:3px;">👑 TM79</div>
-        <div style="font-size:11px; color:#fef08a; font-weight:600;">Cổng Game Giải Trí Xu Ảo • Không Đổi Thưởng</div>
+      <!-- Card 3: TÀI XỈU MD5 -->
+      <div class="v-card" onclick="openGame('taixiu')">
+        <div style="font-size:11px; color:#fde047; font-weight:800;">PHIÊN #<span id="card-session">1001</span></div>
+        <div class="art-3d">🧧🎲</div>
+        <div class="gold-3d game-title-big" style="font-size:21px;">TÀI XỈU MD5</div>
+        <div style="width:100%;">
+          <div class="dual-pot">
+            <div>⚫ <span id="card-tai-val">1,451,615,714</span></div>
+            <div>⚪ <span id="card-xiu-val">1,905,443,367</span></div>
+          </div>
+          <div class="dots-history">⚫⚪⚫⚫⚪⚪⚫⚪⚫</div>
+        </div>
       </div>
 
-      <button onclick="openPhoneModal()" class="btn-phone">📱 Liên Kết SĐT</button>
-    </header>
+      <!-- Card 4: XÓC ĐĨA -->
+      <div class="v-card" onclick="alert('Bàn Xóc Đĩa xu ảo đang đồng bộ dữ liệu!')">
+        <div style="font-size:11px; color:#fde047; font-weight:800;">BÀN VIP</div>
+        <div class="art-3d">🥣🪙</div>
+        <div class="gold-3d game-title-big" style="font-size:23px;">XÓC ĐĨA</div>
+        <div style="width:100%;">
+          <div class="pot-pill">🪙 156,079,521,200</div>
+          <div class="dots-history">🔴⚪🔴🔴⚪⚪🔴⚪🔴</div>
+        </div>
+      </div>
 
-    <main class="main-grid">
-      <div class="banner-left gold-border">
+      <!-- Card 5: SICBO / QUAY HŨ -->
+      <div class="v-card" onclick="openGame('slots')">
+        <div style="font-size:12px; color:#fde047; font-weight:900;">x888 • NỔ HŨ</div>
+        <div class="art-3d">🎰🏮</div>
+        <div class="mini-float" onclick="event.stopPropagation(); openGame('slots');"><span>🎮</span>MINI<br>GAME</div>
         <div>
-          <div style="font-size:36px;">👑</div>
-          <div class="gold-text" style="font-size:36px;">TM79</div>
-          <div class="num-79">7 • 9</div>
+          <div class="gold-3d game-title-big" style="font-size:22px;">QUAY HŨ</div>
+          <div style="font-size:13px; font-weight:900; color:#fca5a5;">ĐẠI PHÚ QUÝ</div>
         </div>
+        <div class="pot-pill">Hũ: 88,888,888</div>
+      </div>
+    </div>
+
+    <!-- Bottom Dock -->
+    <div class="bottom-dock">
+      <div class="player-panel">
+        <div class="player-ava">VIP</div>
         <div>
-          <div style="font-size:11px; color:#fef08a; font-weight:700;">WEBSITE CHÍNH CHỦ</div>
-          <div class="domain-pill" style="font-size:15px; padding:7px 22px; margin-top:6px;">TM79.WIN</div>
-        </div>
-        <div style="font-size:11px; color:#fde047;">🧧 Lộc Xuân Xu Ảo 100% 🧧</div>
-      </div>
-
-      <div class="games-grid">
-        <div onclick="openGame('taixiu')" class="game-card gold-border">
-          <div class="card-top">
-            <span class="tag-live">LIVE 24/24</span>
-            <span>Phiên #<span id="lobby-session">1001</span></span>
-          </div>
-          <div>
-            <div class="game-icon">🎲🎲🎲</div>
-            <h3 class="gold-text" style="font-size:22px;">TÀI XỈU TẾT</h3>
-            <p style="font-size:12px; color:#fef08a; margin-top:4px;">Đồng bộ thời gian thực toàn cầu</p>
-          </div>
-          <div class="play-bar">VÀO BÀN CHƠI NGAY</div>
-        </div>
-
-        <div onclick="openGame('slots')" class="game-card gold-border">
-          <div class="card-top">
-            <span class="tag-live" style="background:#dc2626; color:#fef08a; border:1px solid #facc15;">NỔ HŨ TẾT</span>
-            <span>Hũ: 88,888,888</span>
-          </div>
-          <div>
-            <div class="game-icon">🧧🏮💰</div>
-            <h3 class="gold-text" style="font-size:22px;">QUAY HŨ THẦN TÀI</h3>
-            <p style="font-size:12px; color:#fef08a; margin-top:4px;">Quay nhận lộc đầu xuân bằng xu ảo</p>
-          </div>
-          <div class="play-bar">QUAY HŨ NGAY</div>
-        </div>
-
-        <div onclick="alert('Sảnh Xóc Đĩa Hoàng Gia đang chuẩn bị mở bàn!')" class="game-card gold-border">
-          <div class="card-top">
-            <span class="tag-live">HOT XUÂN</span>
-            <span>Bàn VIP</span>
-          </div>
-          <div>
-            <div class="game-icon">🥣🔴⚪</div>
-            <h3 class="gold-text" style="font-size:22px;">XÓC ĐĨA HOÀNG GIA</h3>
-            <p style="font-size:12px; color:#fef08a; margin-top:4px;">Chẵn Lẻ Tứ Tử giải trí xu ảo</p>
-          </div>
-          <div class="play-bar" style="opacity:0.8;">SẮP RA MẮT</div>
-        </div>
-
-        <div onclick="alert('Sảnh Bầu Cua Xuân đang chuẩn bị mở bàn!')" class="game-card gold-border">
-          <div class="card-top">
-            <span class="tag-live" style="background:#16a34a; color:#fff;">DÂN GIAN</span>
-            <span>Tết 2027</span>
-          </div>
-          <div>
-            <div class="game-icon">🦀🐟🐓</div>
-            <h3 class="gold-text" style="font-size:22px;">BẦU CUA TẾT</h3>
-            <p style="font-size:12px; color:#fef08a; margin-top:4px;">6 linh vật may mắn đầu năm</p>
-          </div>
-          <div class="play-bar" style="opacity:0.8;">SẮP RA MẮT</div>
+          <div id="ui-username" style="font-weight:800; font-size:14px; color:#fff;">Player</div>
+          <div style="color:#facc15; font-weight:900; font-size:15px;">🪙 <span id="ui-coins">10,000,000</span></div>
         </div>
       </div>
-    </main>
 
-    <footer class="footer-note">
-      TM79.WIN là cổng game mô phỏng giải trí bằng xu ảo miễn phí. Tuyệt đối không quy đổi tiền mặt, thẻ cào hay hiện vật.
-    </footer>
+      <div class="center-actions">
+        <button class="dock-big-btn gold-3d" onclick="claimFreeCoins()">NHẬN XU FREE</button>
+        <button class="dock-big-btn gold-3d" onclick="openGame('slots')">LỘC LÁ</button>
+      </div>
+
+      <div class="dock-icons">
+        <span style="cursor:pointer;" onclick="openGame('taixiu')" title="Tài Xỉu">🎲</span>
+        <span style="cursor:pointer;" onclick="openPhoneModal()" title="Bảo mật SĐT">🛡️</span>
+        <span style="cursor:pointer;" onclick="alert('Hòm thư: Chào mừng bạn đến với cổng game giải trí xu ảo TM79.WIN!')" title="Hòm thư">✉️</span>
+        <span style="cursor:pointer;" title="Cài đặt">☰</span>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL TÀI XỈU -->
   <div id="modal-taixiu" class="modal-bg hidden">
-    <div class="tx-modal gold-border">
-      <button onclick="closeGames()" class="close-btn">✕</button>
+    <div class="game-dialog">
+      <button class="btn-close" onclick="closeGames()">✕</button>
       <div style="text-align:center;">
-        <h3 class="gold-text" style="font-size:24px;">TÀI XỈU TẾT • PHIÊN #<span id="tx-session">1001</span></h3>
+        <h3 class="gold-3d" style="font-size:22px;">TÀI XỈU • PHIÊN #<span id="tx-session">1001</span></h3>
         <p id="tx-status" style="font-size:12px; color:#fde047; margin-top:4px;">Đang nhận cược xu ảo...</p>
       </div>
-
-      <div class="tx-board">
-        <div class="bet-box">
-          <div style="font-size:28px; font-weight:900; color:#facc15;">TÀI</div>
-          <div style="font-size:11px; color:#d1d5db; margin-bottom:8px;">(11 - 17 điểm)</div>
-          <div style="font-size:12px; color:#fef08a; margin-bottom:4px;">Tổng: <b id="tx-total-tai">0</b></div>
-          <div style="font-size:12px; color:#4ade80; margin-bottom:10px;">Bạn đặt: <b id="tx-my-tai">0</b></div>
-          <button onclick="placeBet('TAI')" class="btn-gold" style="padding:10px;">ĐẶT TÀI</button>
+      <div class="tx-grid">
+        <div class="tx-side">
+          <div class="gold-3d" style="font-size:26px;">TÀI</div>
+          <div style="font-size:11px; color:#ccc; margin-bottom:6px;">(11 - 17 điểm)</div>
+          <div style="font-size:12px; color:#fde047;">Tổng: <b id="tx-total-tai">0</b></div>
+          <div style="font-size:12px; color:#4ade80; margin:6px 0 10px;">Bạn đặt: <b id="tx-my-tai">0</b></div>
+          <button class="btn-gold" onclick="placeBet('TAI')">ĐẶT TÀI</button>
         </div>
-
         <div style="text-align:center;">
-          <div class="bowl-circle">
-            <div class="bowl-inner">
-              <span id="tx-timer" style="font-size:36px; font-weight:900;">35</span>
-              <div id="tx-dice-box" class="hidden" style="font-size:16px; font-weight:900; color:#facc15; margin-top:4px;">6 • 6 • 6</div>
+          <div class="bowl">
+            <div class="bowl-core">
+              <span id="tx-timer" style="font-size:34px; font-weight:900;">35</span>
+              <div id="tx-dice-box" class="hidden" style="font-size:15px; font-weight:900; color:#facc15; margin-top:4px;">6 • 6 • 6</div>
             </div>
           </div>
           <div id="tx-result-text" style="margin-top:8px; font-weight:900; color:#fde047; font-size:13px; height:18px;"></div>
         </div>
-
-        <div class="bet-box xiu">
-          <div style="font-size:28px; font-weight:900; color:#f87171;">XỈU</div>
-          <div style="font-size:11px; color:#d1d5db; margin-bottom:8px;">(4 - 10 điểm)</div>
-          <div style="font-size:12px; color:#fef08a; margin-bottom:4px;">Tổng: <b id="tx-total-xiu">0</b></div>
-          <div style="font-size:12px; color:#4ade80; margin-bottom:10px;">Bạn đặt: <b id="tx-my-xiu">0</b></div>
-          <button onclick="placeBet('XIU')" class="btn-gold" style="padding:10px; background:#ef4444; color:#fff;">ĐẶT XỈU</button>
+        <div class="tx-side" style="border-color:#f87171;">
+          <div style="font-size:26px; font-weight:900; color:#f87171;">XỈU</div>
+          <div style="font-size:11px; color:#ccc; margin-bottom:6px;">(4 - 10 điểm)</div>
+          <div style="font-size:12px; color:#fde047;">Tổng: <b id="tx-total-xiu">0</b></div>
+          <div style="font-size:12px; color:#4ade80; margin:6px 0 10px;">Bạn đặt: <b id="tx-my-xiu">0</b></div>
+          <button class="btn-gold" style="background:#ef4444; color:#fff;" onclick="placeBet('XIU')">ĐẶT XỈU</button>
         </div>
       </div>
-
-      <div class="chips-row">
-        <button onclick="setChip(100000, this)" class="chip-btn">100K</button>
-        <button onclick="setChip(500000, this)" class="chip-btn">500K</button>
-        <button onclick="setChip(1000000, this)" class="chip-btn active">1M</button>
-        <button onclick="setChip(5000000, this)" class="chip-btn">5M</button>
-      </div>
-      <div style="text-align:center; font-size:12px; color:#fef08a; margin-top:12px;">
-        Lịch sử phiên gần nhất: <span id="tx-history" style="letter-spacing:3px;">🔴🔵🔴🔴🔵</span>
+      <div class="chip-row">
+        <button class="chip" onclick="setChip(100000, this)">100K</button>
+        <button class="chip" onclick="setChip(500000, this)">500K</button>
+        <button class="chip active" onclick="setChip(1000000, this)">1M</button>
+        <button class="chip" onclick="setChip(5000000, this)">5M</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL QUAY HŨ -->
   <div id="modal-slots" class="modal-bg hidden">
-    <div class="card-box gold-border">
-      <button onclick="closeGames()" class="close-btn">✕</button>
-      <h3 class="gold-text" style="font-size:24px;">QUAY HŨ THẦN TÀI</h3>
+    <div class="auth-card">
+      <button class="btn-close" onclick="closeGames()">✕</button>
+      <h3 class="gold-3d" style="font-size:22px;">QUAY HŨ ĐẠI PHÚ QUÝ</h3>
       <p style="font-size:12px; color:#fef08a; margin-top:4px;">Mức quay: 500.000 xu ảo / lượt</p>
-      <div class="slots-reels gold-border">
-        <div id="slot-1" class="reel-item">🧧</div>
-        <div id="slot-2" class="reel-item">💰</div>
-        <div id="slot-3" class="reel-item">🏮</div>
+      <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; background:#000; padding:14px; border-radius:14px; border:1.5px solid #facc15; margin:16px 0; font-size:42px;">
+        <div id="slot-1" style="background:#3b0505; padding:14px 0; border-radius:10px;">🧧</div>
+        <div id="slot-2" style="background:#3b0505; padding:14px 0; border-radius:10px;">💰</div>
+        <div id="slot-3" style="background:#3b0505; padding:14px 0; border-radius:10px;">🏮</div>
       </div>
-      <p id="slot-msg" style="font-size:13px; font-weight:700; color:#fde047; height:22px; margin-bottom:14px;">Bấm QUAY để thử vận may đầu năm!</p>
-      <button onclick="spinSlots()" class="btn-gold">QUAY HŨ NGAY (500K)</button>
+      <p id="slot-msg" style="font-size:12px; font-weight:700; color:#fde047; height:20px; margin-bottom:12px;">Bấm QUAY để thử vận may!</p>
+      <button class="btn-gold" onclick="spinSlots()">QUAY HŨ NGAY (500K)</button>
     </div>
   </div>
 
   <!-- MODAL SĐT -->
   <div id="modal-phone" class="modal-bg hidden">
-    <div class="card-box gold-border" style="max-width:360px;">
-      <button onclick="closePhoneModal()" class="close-btn">✕</button>
-      <h3 class="gold-text" style="font-size:20px; margin-bottom:8px;">LIÊN KẾT SỐ ĐIỆN THOẠI</h3>
-      <p style="font-size:12px; color:#fef08a; margin-bottom:14px;">Bảo vệ tài khoản vĩnh viễn, không bị khóa tự động sau 24 giờ.</p>
+    <div class="auth-card" style="max-width:360px;">
+      <button class="btn-close" onclick="closePhoneModal()">✕</button>
+      <h3 class="gold-3d" style="font-size:19px;">LIÊN KẾT SỐ ĐIỆN THOẠI</h3>
+      <p style="font-size:11px; color:#fef08a; margin:8px 0 14px;">Bảo vệ tài khoản vĩnh viễn, không bị khóa tự động sau 24 giờ.</p>
       <div style="display:flex; gap:8px; margin-bottom:14px;">
-        <select id="phone-code" style="background:rgba(0,0,0,0.6); border:1.5px solid #facc15; border-radius:10px; padding:10px; color:#fde047; font-weight:700;">
+        <select id="phone-code" style="background:#000; border:1.5px solid #facc15; border-radius:8px; padding:10px; color:#fde047; font-weight:700;">
           <option value="+84">+84 (VN)</option>
           <option value="+1">+1 (US)</option>
           <option value="+81">+81 (JP)</option>
           <option value="+82">+82 (KR)</option>
         </select>
-        <input id="phone-number" type="tel" placeholder="Nhập số điện thoại..." style="width:100%; background:rgba(0,0,0,0.6); border:1.5px solid #facc15; border-radius:10px; padding:10px; color:#fff; outline:none;" />
+        <input id="phone-number" type="tel" placeholder="Nhập số điện thoại..." style="width:100%; background:#000; border:1.5px solid #facc15; border-radius:8px; padding:10px; color:#fff; outline:none;" />
       </div>
-      <button onclick="submitPhone()" class="btn-gold" style="padding:12px;">XÁC NHẬN LIÊN KẾT</button>
+      <button class="btn-gold" onclick="submitPhone()">XÁC NHẬN LIÊN KẾT</button>
     </div>
   </div>
 
   <script>
-    // Hiệu ứng Pháo Hoa & Cánh Hoa Mai Rơi bằng Canvas 60fps
-    const canvas = document.getElementById('fireworks-canvas');
+    // Hiệu ứng hạt vàng lấp lánh nền sau
+    const canvas = document.getElementById('fx-canvas');
     const ctx = canvas.getContext('2d');
     let W = canvas.width = window.innerWidth;
     let H = canvas.height = window.innerHeight;
     window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
-
-    const particles = [];
-    const petals = Array.from({ length: 28 }, () => ({
+    const sparks = Array.from({ length: 35 }, () => ({
       x: Math.random() * W, y: Math.random() * H,
-      r: 4 + Math.random() * 4, speedY: 1 + Math.random() * 1.5,
-      speedX: -0.5 + Math.random(), color: Math.random() > 0.4 ? '#facc15' : '#fda4af'
+      r: 1.5 + Math.random() * 2.5, vy: -0.4 - Math.random() * 0.8, a: Math.random()
     }));
-
-    function spawnFirework() {
-      const cx = W * (0.15 + Math.random() * 0.7);
-      const cy = H * (0.1 + Math.random() * 0.4);
-      const colors = ['#fde047', '#facc15', '#fb923c', '#fef08a', '#f87171'];
-      const col = colors[Math.floor(Math.random() * colors.length)];
-      for (let i = 0; i < 36; i++) {
-        const angle = (Math.PI * 2 * i) / 36;
-        const speed = 1.5 + Math.random() * 3.5;
-        particles.push({ x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, alpha: 1, color: col });
-      }
-    }
-    setInterval(spawnFirework, 1600);
-    spawnFirework();
-
-    function animateCanvas() {
+    function loopFx() {
       ctx.clearRect(0, 0, W, H);
-      // Vẽ cánh hoa rơi
-      petals.forEach(p => {
-        p.y += p.speedY; p.x += p.speedX;
-        if (p.y > H) { p.y = -10; p.x = Math.random() * W; }
-        ctx.beginPath();
-        ctx.ellipse(p.x, p.y, p.r, p.r * 0.6, p.y * 0.02, 0, Math.PI * 2);
-        ctx.fillStyle = p.color;
-        ctx.fill();
+      sparks.forEach(s => {
+        s.y += s.vy; if (s.y < 0) s.y = H;
+        ctx.globalAlpha = 0.4 + Math.sin(Date.now() * 0.005 + s.x) * 0.4;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#fde047'; ctx.fill();
       });
-      // Vẽ pháo hoa
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const pt = particles[i];
-        pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.04; pt.alpha -= 0.018;
-        if (pt.alpha <= 0) { particles.splice(i, 1); continue; }
-        ctx.globalAlpha = pt.alpha;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = pt.color;
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      requestAnimationFrame(animateCanvas);
+      requestAnimationFrame(loopFx);
     }
-    animateCanvas();
+    loopFx();
 
-    // Logic Kết Nối & Game
     const socket = io();
     let currentUser = { username: "Khách", coins: 10000000, phoneLinked: false };
     let selectedChip = 1000000;
@@ -663,15 +630,14 @@ const HTML_UI = `<!DOCTYPE html>
     let paidThisRound = false;
 
     let progress = 15;
-    const loadInterval = setInterval(() => {
-      progress += 20;
+    const loadTimer = setInterval(() => {
+      progress += 22;
       if (progress >= 100) {
-        progress = 100;
-        clearInterval(loadInterval);
+        progress = 100; clearInterval(loadTimer);
         setTimeout(() => {
           document.getElementById('screen-loading').classList.add('hidden');
           document.getElementById('screen-auth').classList.remove('hidden');
-        }, 300);
+        }, 250);
       }
       document.getElementById('load-bar').style.width = progress + '%';
       document.getElementById('load-text').innerText = 'Đang kết nối đến máy chủ ... ' + progress + '%';
@@ -681,9 +647,9 @@ const HTML_UI = `<!DOCTYPE html>
       document.getElementById('ui-username').innerText = currentUser.username;
       document.getElementById('ui-coins').innerText = currentUser.coins.toLocaleString('en-US');
       if (currentUser.phoneLinked) {
-        const badge = document.getElementById('ui-phone-badge');
-        badge.innerText = 'Đã bảo vệ SĐT ✓';
-        badge.className = 'badge-ok';
+        const st = document.getElementById('ui-phone-status');
+        st.innerText = 'Tài khoản vĩnh viễn ✓';
+        st.style.color = '#4ade80';
       }
     }
 
@@ -736,13 +702,13 @@ const HTML_UI = `<!DOCTYPE html>
 
     function setChip(val, btn) {
       selectedChip = val;
-      document.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
     }
 
     function placeBet(side) {
       if (currentPhase !== 'BETTING') return alert('Đã hết thời gian đặt cược phiên này!');
-      if (currentUser.coins < selectedChip) return alert('Không đủ xu ảo! Bấm "+ Nhận Xu Free" ở sảnh.');
+      if (currentUser.coins < selectedChip) return alert('Không đủ xu ảo! Bấm "NHẬN XU FREE" bên dưới.');
       currentUser.coins -= selectedChip;
       if (side === 'TAI') myBetTai += selectedChip;
       else myBetXiu += selectedChip;
@@ -753,12 +719,15 @@ const HTML_UI = `<!DOCTYPE html>
 
     socket.on('game_tick', (state) => {
       currentPhase = state.phase;
-      document.getElementById('lobby-session').innerText = state.sessionId;
+      document.getElementById('card-session').innerText = state.sessionId;
       document.getElementById('tx-session').innerText = state.sessionId;
       document.getElementById('tx-timer').innerText = state.timeLeft;
+      document.getElementById('card-tai-val').innerText = state.totalTai.toLocaleString('en-US');
+      document.getElementById('card-xiu-val').innerText = state.totalXiu.toLocaleString('en-US');
+      document.getElementById('card-tx-pot').innerText = (state.totalTai + state.totalXiu).toLocaleString('en-US');
+      document.getElementById('card-tx-dots').innerText = state.history.join('');
       document.getElementById('tx-total-tai').innerText = state.totalTai.toLocaleString('en-US');
       document.getElementById('tx-total-xiu').innerText = state.totalXiu.toLocaleString('en-US');
-      document.getElementById('tx-history').innerText = state.history.join('');
 
       if (state.phase === 'RESULT') {
         document.getElementById('tx-status').innerText = 'ĐÃ MỞ BÁT - KẾT QUẢ PHIÊN';
@@ -801,12 +770,12 @@ const HTML_UI = `<!DOCTYPE html>
       if (r1 === r2 && r2 === r3) {
         const win = r1 === '👑' ? 25000000 : 5000000;
         currentUser.coins += win;
-        document.getElementById('slot-msg').innerText = '🎉 NỔ HŨ ĐẦU XUÂN! +' + win.toLocaleString('en-US') + ' XU!';
+        document.getElementById('slot-msg').innerText = '🎉 NỔ HŨ! +' + win.toLocaleString('en-US') + ' XU!';
       } else if (r1 === r2 || r2 === r3 || r1 === r3) {
         currentUser.coins += 1000000;
-        document.getElementById('slot-msg').innerText = '✨ Trúng cặp lộc xuân! +1.000.000 xu!';
+        document.getElementById('slot-msg').innerText = '✨ Trúng cặp lộc! +1.000.000 xu!';
       } else {
-        document.getElementById('slot-msg').innerText = 'Chúc bạn may mắn ở lượt quay sau!';
+        document.getElementById('slot-msg').innerText = 'Chúc bạn may mắn ở lượt sau!';
       }
       updateUI();
     }
