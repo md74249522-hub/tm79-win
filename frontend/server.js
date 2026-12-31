@@ -118,16 +118,17 @@ const HTML_UI = `<!DOCTYPE html>
     }
     .hidden { display: none !important; }
 
-    /* Nền Đỏ Hoàng Gia & Hoa Văn Tết */
+    /* Ảnh Nền Cung Đình Tết Sắc Nét */
     .bg-stage {
       position: fixed; inset: 0; z-index: 0;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(255, 200, 0, 0.28) 0%, transparent 50%),
-        radial-gradient(circle at 50% 50%, #7a0909 0%, #360303 65%, #120101 100%);
+      background: url('https://postimg.cc') no-repeat center center / cover;
+    }
+    .bg-tint {
+      position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(circle at center, rgba(0,0,0,0.15) 0%, rgba(15,0,0,0.55) 100%);
     }
     #fx-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
 
-    /* Chữ Vàng Kim Khối 3D */
     .gold-3d {
       background: linear-gradient(180deg, #fffbeb 0%, #fde047 40%, #eab308 75%, #a16207 100%);
       -webkit-background-clip: text;
@@ -136,24 +137,17 @@ const HTML_UI = `<!DOCTYPE html>
       filter: drop-shadow(0 2px 3px rgba(0,0,0,0.95));
     }
 
-    /* 1. LOADING SCREEN */
+    /* 1. MÀN HÌNH LOADING DÙNG ẢNH CUNG ĐÌNH TẾT */
     .overlay {
       position: fixed; inset: 0; z-index: 50;
-      background: radial-gradient(circle at center, #7f0909 0%, #1a0101 100%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 20px; text-align: center;
-    }
-    .load-logo {
-      width: 170px; height: 170px; border-radius: 50%;
-      border: 3px solid #facc15;
-      background: radial-gradient(circle, #991b1b, #3b0505);
-      box-shadow: 0 0 30px rgba(250, 204, 21, 0.5);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      margin-bottom: 16px;
+      background: url('https://postimg.cc') no-repeat center center / cover;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      padding: 20px 20px 38px; text-align: center;
     }
     .progress-box {
-      width: 100%; max-width: 420px; height: 16px; background: #000;
-      border: 2px solid #facc15; border-radius: 999px; padding: 2px; margin-top: 14px;
+      width: 100%; max-width: 460px; height: 18px; background: rgba(0,0,0,0.85);
+      border: 2px solid #facc15; border-radius: 999px; padding: 2px;
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.6);
     }
     .progress-fill {
       height: 100%; background: linear-gradient(90deg, #ca8a04, #fef08a, #facc15);
@@ -163,18 +157,18 @@ const HTML_UI = `<!DOCTYPE html>
     /* 2. AUTH MODAL */
     .modal-bg {
       position: fixed; inset: 0; z-index: 45;
-      background: rgba(0,0,0,0.85); backdrop-filter: blur(4px);
+      background: rgba(0,0,0,0.78); backdrop-filter: blur(4px);
       display: flex; align-items: center; justify-content: center; padding: 15px;
     }
     .auth-card {
       width: 100%; max-width: 400px;
-      background: linear-gradient(180deg, #7f1d1d, #2b0404);
+      background: linear-gradient(180deg, rgba(127, 29, 29, 0.95), rgba(43, 4, 4, 0.96));
       border: 2px solid #facc15; border-radius: 20px; padding: 26px; text-align: center;
-      box-shadow: 0 0 25px rgba(250, 204, 21, 0.4);
+      box-shadow: 0 0 25px rgba(250, 204, 21, 0.5);
     }
     .auth-input {
       width: 100%; padding: 12px; margin: 16px 0; border-radius: 10px;
-      background: rgba(0,0,0,0.65); border: 1.5px solid #facc15;
+      background: rgba(0,0,0,0.7); border: 1.5px solid #facc15;
       color: #fff; font-weight: 700; text-align: center; font-size: 15px; outline: none;
     }
     .btn-gold {
@@ -183,7 +177,7 @@ const HTML_UI = `<!DOCTYPE html>
       color: #3b0505; font-weight: 900; font-size: 14px; cursor: pointer;
     }
 
-    /* 3. LOBBY LAYOUT CHUẨN 100% MẪU */
+    /* 3. LOBBY LAYOUT */
     .lobby-wrap {
       position: relative; z-index: 10;
       height: 100vh; display: flex; flex-direction: column; justify-content: space-between;
@@ -192,7 +186,7 @@ const HTML_UI = `<!DOCTYPE html>
     /* TOP BAR */
     .top-header {
       height: 54px;
-      background: linear-gradient(180deg, #3b0505 0%, #1a0202 100%);
+      background: linear-gradient(180deg, rgba(45, 5, 5, 0.92) 0%, rgba(20, 2, 2, 0.88) 100%);
       border-bottom: 2px solid #ca8a04;
       display: flex; align-items: center; justify-content: space-between;
       padding: 0 14px; position: relative;
@@ -209,11 +203,9 @@ const HTML_UI = `<!DOCTYPE html>
       border: 2px solid #facc15; border-top: none;
       border-radius: 0 0 24px 24px;
       padding: 4px 26px 8px; text-align: center;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.8);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.85);
     }
-    .right-status {
-      display: flex; align-items: center; gap: 10px; font-size: 12px;
-    }
+    .right-status { display: flex; align-items: center; gap: 10px; font-size: 12px; }
     .link-pill {
       background: linear-gradient(180deg, #eab308, #a16207);
       color: #2b0404; font-weight: 900; padding: 5px 12px; border-radius: 999px;
@@ -229,15 +221,12 @@ const HTML_UI = `<!DOCTYPE html>
       background: #dc2626; border: 1.5px solid #fff; color: #fff;
       font-weight: 900; font-size: 11px; padding: 3px 6px; border-radius: 6px;
     }
-    .tabs-center {
-      display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
-    }
+    .tabs-center { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
     .tab-btn {
-      background: linear-gradient(180deg, #450a0a, #1c0303);
+      background: linear-gradient(180deg, rgba(69, 10, 10, 0.9), rgba(28, 3, 3, 0.9));
       border: 1.5px solid #ca8a04; color: #fde047;
       padding: 6px 18px; border-radius: 999px;
       font-size: 12px; font-weight: 800; cursor: pointer;
-      box-shadow: inset 0 0 8px rgba(234, 179, 8, 0.3);
     }
     .tab-btn.active {
       background: linear-gradient(180deg, #fde047, #b45309);
@@ -245,25 +234,24 @@ const HTML_UI = `<!DOCTYPE html>
     }
     .top-icons { display: flex; align-items: center; gap: 10px; }
     .icon-badge {
-      background: linear-gradient(180deg, #991b1b, #450a0a);
+      background: linear-gradient(180deg, rgba(153, 27, 27, 0.92), rgba(69, 10, 10, 0.92));
       border: 1.5px solid #facc15; border-radius: 10px;
       padding: 4px 10px; text-align: center; font-size: 10px; font-weight: 800; cursor: pointer;
     }
 
-    /* 5 VERTICAL GAME CARDS ROW (CHUẨN TỶ LỆ ẢNH MẪU) */
+    /* 5 VERTICAL GAME CARDS */
     .cards-stage {
       flex: 1; display: grid; grid-template-columns: repeat(5, 1fr);
       gap: 12px; padding: 4px 18px 10px; align-items: stretch;
       max-height: calc(100vh - 175px);
     }
-    @media (max-width: 900px) {
-      .cards-stage { grid-template-columns: repeat(2, 1fr); overflow-y: auto; }
-    }
+    @media (max-width: 900px) { .cards-stage { grid-template-columns: repeat(2, 1fr); overflow-y: auto; } }
 
     .v-card {
       border-radius: 18px;
       border: 2.5px solid #eab308;
-      background: linear-gradient(180deg, #5c0808 0%, #240303 55%, #0f0101 100%);
+      background: linear-gradient(180deg, rgba(92, 8, 8, 0.86) 0%, rgba(36, 3, 3, 0.9) 55%, rgba(15, 1, 1, 0.94) 100%);
+      backdrop-filter: blur(3px);
       box-shadow: 0 6px 20px rgba(0,0,0,0.85), inset 0 0 18px rgba(250, 204, 21, 0.25);
       display: flex; flex-direction: column; align-items: center; justify-content: space-between;
       padding: 14px 10px; text-align: center; cursor: pointer; position: relative; overflow: hidden;
@@ -272,10 +260,9 @@ const HTML_UI = `<!DOCTYPE html>
     .v-card:hover {
       transform: translateY(-4px);
       border-color: #fef08a;
-      box-shadow: 0 0 25px rgba(250, 204, 21, 0.7);
+      box-shadow: 0 0 25px rgba(250, 204, 21, 0.75);
     }
 
-    /* Card 1: Website Chính Chủ TM79.WIN */
     .brand-box-79 {
       background: rgba(0,0,0,0.75); border: 2px solid #facc15;
       padding: 4px 16px; border-radius: 10px; font-size: 24px; font-weight: 900;
@@ -288,21 +275,19 @@ const HTML_UI = `<!DOCTYPE html>
       box-shadow: 0 4px 12px rgba(220, 38, 38, 0.8);
     }
 
-    /* Game Visuals & Pot Counters */
-    .art-3d { font-size: 64px; filter: drop-shadow(0 8px 10px rgba(0,0,0,0.9)); margin: 6px 0; }
+    .art-3d { font-size: 62px; filter: drop-shadow(0 8px 10px rgba(0,0,0,0.9)); margin: 6px 0; }
     .game-title-big { font-size: 24px; line-height: 1.1; letter-spacing: 0.5px; }
     .pot-pill {
-      width: 100%; background: rgba(0,0,0,0.75); border: 1px solid #ca8a04;
+      width: 100%; background: rgba(0,0,0,0.78); border: 1px solid #ca8a04;
       border-radius: 999px; padding: 4px 8px; font-size: 12px; font-weight: 800; color: #fde047;
       margin-top: 6px;
     }
     .dual-pot {
       width: 100%; font-size: 11px; font-weight: 800; color: #fef08a;
-      background: rgba(0,0,0,0.65); border-radius: 10px; padding: 5px; margin-top: 4px;
-      line-height: 1.5;
+      background: rgba(0,0,0,0.7); border-radius: 10px; padding: 5px; margin-top: 4px; line-height: 1.5;
     }
     .dots-history {
-      width: 100%; background: rgba(0,0,0,0.8); border-radius: 999px;
+      width: 100%; background: rgba(0,0,0,0.85); border-radius: 999px;
       padding: 3px 6px; font-size: 10px; letter-spacing: 2px; margin-top: 6px;
       border: 1px solid rgba(250, 204, 21, 0.3);
     }
@@ -315,10 +300,10 @@ const HTML_UI = `<!DOCTYPE html>
       box-shadow: 0 0 12px rgba(250, 204, 21, 0.8);
     }
 
-    /* BOTTOM DOCK BAR */
+    /* BOTTOM DOCK */
     .bottom-dock {
       height: 62px;
-      background: linear-gradient(180deg, #2b0404 0%, #120101 100%);
+      background: linear-gradient(180deg, rgba(43, 4, 4, 0.94) 0%, rgba(18, 1, 1, 0.96) 100%);
       border-top: 2px solid #ca8a04;
       display: flex; align-items: center; justify-content: space-between;
       padding: 0 18px; position: relative;
@@ -370,20 +355,15 @@ const HTML_UI = `<!DOCTYPE html>
 </head>
 <body>
   <div class="bg-stage"></div>
+  <div class="bg-tint"></div>
   <canvas id="fx-canvas"></canvas>
 
-  <!-- 1. LOADING -->
+  <!-- 1. LOADING SCREEN (ẢNH CUNG ĐÌNH TẾT TM79.WIN) -->
   <div id="screen-loading" class="overlay">
-    <div class="load-logo">
-      <div style="font-size:38px;">👑</div>
-      <div class="gold-3d" style="font-size:38px;">TM79</div>
-      <div class="btn-domain-red" style="font-size:11px; padding:3px 12px; margin-top:4px;">TM79.WIN</div>
-    </div>
-    <p style="font-size:13px; color:#fef08a;">TM79 là game xu giải trí không thể rút tiền hay đổi thưởng.</p>
     <div class="progress-box">
       <div id="load-bar" class="progress-fill" style="width:15%"></div>
     </div>
-    <p id="load-text" style="font-size:12px; color:#facc15; margin-top:8px;">Đang kết nối đến máy chủ ... 15%</p>
+    <p id="load-text" style="font-size:13px; color:#fef08a; margin-top:8px; font-weight:800; text-shadow:0 2px 4px #000;">Đang kết nối đến máy chủ ... 15%</p>
   </div>
 
   <!-- 2. AUTH -->
@@ -397,9 +377,8 @@ const HTML_UI = `<!DOCTYPE html>
     </div>
   </div>
 
-  <!-- 3. MAIN LOBBY (CHUẨN BỐ CỤC 100%) -->
+  <!-- 3. MAIN LOBBY -->
   <div id="screen-lobby" class="lobby-wrap hidden">
-    <!-- Top Header -->
     <div class="top-header">
       <div class="ticker-box">
         <div class="ticker-move">🎉 Chúc mừng người chơi <b>minhanh88</b> thắng <b>8.888.888 xu ảo</b> tại Tài Xỉu • <b>hoangnam99</b> nổ hũ <b>25.000.000 xu ảo</b>!</div>
@@ -417,7 +396,6 @@ const HTML_UI = `<!DOCTYPE html>
       </div>
     </div>
 
-    <!-- Category Tabs -->
     <div class="tabs-bar">
       <div class="badge-18">18+</div>
       <div class="tabs-center">
@@ -433,7 +411,6 @@ const HTML_UI = `<!DOCTYPE html>
       </div>
     </div>
 
-    <!-- 5 Vertical Cards -->
     <div class="cards-stage">
       <!-- Card 1: Banner TM79.WIN -->
       <div class="v-card">
@@ -485,7 +462,7 @@ const HTML_UI = `<!DOCTYPE html>
         </div>
       </div>
 
-      <!-- Card 5: SICBO / QUAY HŨ -->
+      <!-- Card 5: QUAY HŨ -->
       <div class="v-card" onclick="openGame('slots')">
         <div style="font-size:12px; color:#fde047; font-weight:900;">x888 • NỔ HŨ</div>
         <div class="art-3d">🎰🏮</div>
@@ -498,7 +475,6 @@ const HTML_UI = `<!DOCTYPE html>
       </div>
     </div>
 
-    <!-- Bottom Dock -->
     <div class="bottom-dock">
       <div class="player-panel">
         <div class="player-ava">VIP</div>
@@ -600,7 +576,6 @@ const HTML_UI = `<!DOCTYPE html>
   </div>
 
   <script>
-    // Hiệu ứng hạt vàng lấp lánh nền sau
     const canvas = document.getElementById('fx-canvas');
     const ctx = canvas.getContext('2d');
     let W = canvas.width = window.innerWidth;
@@ -608,7 +583,7 @@ const HTML_UI = `<!DOCTYPE html>
     window.addEventListener('resize', () => { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; });
     const sparks = Array.from({ length: 35 }, () => ({
       x: Math.random() * W, y: Math.random() * H,
-      r: 1.5 + Math.random() * 2.5, vy: -0.4 - Math.random() * 0.8, a: Math.random()
+      r: 1.5 + Math.random() * 2.5, vy: -0.4 - Math.random() * 0.8
     }));
     function loopFx() {
       ctx.clearRect(0, 0, W, H);
@@ -637,11 +612,11 @@ const HTML_UI = `<!DOCTYPE html>
         setTimeout(() => {
           document.getElementById('screen-loading').classList.add('hidden');
           document.getElementById('screen-auth').classList.remove('hidden');
-        }, 250);
+        }, 300);
       }
       document.getElementById('load-bar').style.width = progress + '%';
       document.getElementById('load-text').innerText = 'Đang kết nối đến máy chủ ... ' + progress + '%';
-    }, 200);
+    }, 220);
 
     function updateUI() {
       document.getElementById('ui-username').innerText = currentUser.username;
