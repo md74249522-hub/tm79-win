@@ -7,7 +7,7 @@ const cron = require('node-cron');
 const app = express();
 app.use(cors());
 app.use(express.json());
-
+app.use(express.static(__dirname));
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: '*' } });
 
@@ -121,7 +121,7 @@ const HTML_UI = `<!DOCTYPE html>
     /* Ảnh Nền Cung Đình Tết Sắc Nét */
     .bg-stage {
       position: fixed; inset: 0; z-index: 0;
-      background: url('https://postimg.cc') no-repeat center center / cover;
+      background: url('/lobby.jpg') no-repeat center center / cover;
     }
     .bg-tint {
       position: fixed; inset: 0; z-index: 0;
@@ -140,7 +140,7 @@ const HTML_UI = `<!DOCTYPE html>
     /* 1. MÀN HÌNH LOADING DÙNG ẢNH CUNG ĐÌNH TẾT */
     .overlay {
       position: fixed; inset: 0; z-index: 50;
-      background: url('https://postimg.cc') no-repeat center center / cover;
+      background: url('/loading.jpg') no-repeat center center / cover;
       display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
       padding: 20px 20px 38px; text-align: center;
     }
