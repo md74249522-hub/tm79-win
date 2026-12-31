@@ -125,7 +125,7 @@ const HTML_UI = `<!DOCTYPE html>
     }
     .bg-tint {
       position: fixed; inset: 0; z-index: 0;
-      background: radial-gradient(circle at center, rgba(0,0,0,0.15) 0%, rgba(15,0,0,0.55) 100%);
+      background: radial-gradient(circle at center, rgba(0,0,0,0.12) 0%, rgba(15,0,0,0.5) 100%);
     }
     #fx-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
 
@@ -250,7 +250,7 @@ const HTML_UI = `<!DOCTYPE html>
     .v-card {
       border-radius: 18px;
       border: 2.5px solid #eab308;
-      background: linear-gradient(180deg, rgba(92, 8, 8, 0.86) 0%, rgba(36, 3, 3, 0.9) 55%, rgba(15, 1, 1, 0.94) 100%);
+      background: linear-gradient(180deg, rgba(92, 8, 8, 0.84) 0%, rgba(36, 3, 3, 0.88) 55%, rgba(15, 1, 1, 0.92) 100%);
       backdrop-filter: blur(3px);
       box-shadow: 0 6px 20px rgba(0,0,0,0.85), inset 0 0 18px rgba(250, 204, 21, 0.25);
       display: flex; flex-direction: column; align-items: center; justify-content: space-between;
